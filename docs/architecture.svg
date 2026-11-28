@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="402" viewBox="0 0 1112 402" role="img" aria-label="UrbanShield AI — Risk-Aware Safe Routing Architecture">
+  <defs>
+    <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF2A2A"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <marker id="arrowData" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAlert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#FF2A2A"/>
+    </marker>
+    <marker id="arrowOutput" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .title { font: 800 17px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #F8FAFC; letter-spacing: 0.4px; }
+      .sub { font: 500 11.5px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; }
+      .lane-title { font: 700 10px 'Fira Code', 'Consolas', monospace; fill: #E2E8F0; letter-spacing: 0.9px; }
+      .node-title { font: 700 11.5px 'Segoe UI', system-ui, sans-serif; fill: #F8FAFC; text-anchor: middle; }
+      .node-tech { font: 700 9.5px 'Fira Code', 'Consolas', monospace; fill: #E2E8F0; text-anchor: middle; }
+      .node-metric { font: 500 9.5px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; text-anchor: middle; }
+      .edge-pill { font: 700 9px 'Fira Code', 'Consolas', monospace; text-anchor: middle; }
+      .legend { font: 600 10px 'Fira Code', 'Consolas', monospace; fill: #94A3B8; }
+      .edge-flow { animation: flowDash 1.4s linear infinite; }
+      .node-card { animation: cardPulse 4.6s ease-in-out infinite; }
+      @keyframes flowDash { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+      @keyframes cardPulse { 0%, 100% { stroke-opacity: 0.72; } 50% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .edge-flow, .node-card { animation: none; } }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1110" height="400" rx="16" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1110" height="4" rx="2" fill="url(#topBar)"/>
+
+  <!-- Header -->
+  <text x="24" y="33" class="title">UrbanShield AI — Risk-Aware Safe Routing Architecture</text>
+  <text x="24" y="53" class="sub">Bengaluru Spatial Safety Intelligence · Explainable MCDA Risk Engine · Dijkstra Safe Routing (15/15 tests passing)</text>
+
+  <!-- Swimlanes, Nodes, Animated Edges -->
+  
+    <g>
+      <rect x="24" y="74" width="248" height="284" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="34" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="46" cy="95" r="3.5" fill="#38BDF8"/>
+      <text x="56" y="99" class="lane-title">CLIENT &amp; INGESTION</text>
+    </g>
+    <g>
+      <rect x="296" y="74" width="248" height="284" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="306" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#818CF8" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="318" cy="95" r="3.5" fill="#818CF8"/>
+      <text x="328" y="99" class="lane-title">ORCHESTRATION &amp; API</text>
+    </g>
+    <g>
+      <rect x="568" y="74" width="248" height="284" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="578" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="590" cy="95" r="3.5" fill="#F59E0B"/>
+      <text x="600" y="99" class="lane-title">SPATIAL &amp; ROUTING ENGINE</text>
+    </g>
+    <g>
+      <rect x="840" y="74" width="248" height="284" rx="12" fill="#161B22" fill-opacity="0.72" stroke="#30363D" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <rect x="850" y="83" width="228" height="24" rx="6" fill="#0D1117" stroke="#10B981" stroke-opacity="0.5" stroke-width="1"/>
+      <circle cx="862" cy="95" r="3.5" fill="#10B981"/>
+      <text x="872" y="99" class="lane-title">EXPLAINABILITY &amp; OUTPUT</text>
+    </g>
+  
+    <g>
+      <path d="M 256 235 L 312 235" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 256 235 L 312 235" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.10s" begin="0.00s" repeatCount="indefinite" path="M 256 235 L 312 235"/>
+      </circle>
+      <rect x="248.2" y="214.0" width="71.6" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="284.0" y="226.0" class="edge-pill" fill="#38BDF8">REST/JSON</text>
+    </g>
+    <g>
+      <path d="M 528 235 C 553.2 235, 558.8 178, 584 178" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 528 235 C 553.2 235, 558.8 178, 584 178" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.45s" begin="0.28s" repeatCount="indefinite" path="M 528 235 C 553.2 235, 558.8 178, 584 178"/>
+      </circle>
+      <rect x="510.6" y="188.5" width="90.8" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="556.0" y="200.5" class="edge-pill" fill="#38BDF8">Query Bounds</text>
+    </g>
+    <g>
+      <path d="M 692 222 L 692 248" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowData)"/>
+      <path class="edge-flow" d="M 692 222 L 692 248" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#38BDF8" opacity="0.95">
+        <animateMotion dur="2.80s" begin="0.56s" repeatCount="indefinite" path="M 692 222 L 692 248"/>
+      </circle>
+      <rect x="646.6" y="225.0" width="90.8" height="17" rx="8.5" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="692.0" y="237.0" class="edge-pill" fill="#38BDF8">Risk Weights</text>
+    </g>
+    <g>
+      <path d="M 800 292 C 825.2 292, 830.8 178, 856 178" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowOutput)"/>
+      <path class="edge-flow" d="M 800 292 C 825.2 292, 830.8 178, 856 178" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#10B981" opacity="0.95">
+        <animateMotion dur="2.10s" begin="0.84s" repeatCount="indefinite" path="M 800 292 C 825.2 292, 830.8 178, 856 178"/>
+      </circle>
+      <rect x="798.6" y="217.0" width="58.8" height="17" rx="8.5" fill="#0D1117" stroke="#10B981" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="828.0" y="229.0" class="edge-pill" fill="#10B981">GeoJSON</text>
+    </g>
+    <g>
+      <path d="M 800 292 L 856 292" fill="none" stroke="#263041" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrowAlert)"/>
+      <path class="edge-flow" d="M 800 292 L 856 292" fill="none" stroke="#FF2A2A" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <circle r="4" fill="#FF2A2A" opacity="0.95">
+        <animateMotion dur="2.45s" begin="1.12s" repeatCount="indefinite" path="M 800 292 L 856 292"/>
+      </circle>
+      <rect x="792.2" y="271.0" width="71.6" height="17" rx="8.5" fill="#0D1117" stroke="#FF2A2A" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="828.0" y="283.0" class="edge-pill" fill="#FF2A2A">High Risk</text>
+    </g>
+  
+    <g>
+      <rect x="40" y="191" width="216" height="88" rx="11" fill="#064E3B" stroke="#10B981" stroke-width="1.7" class="node-card" style="animation-delay:0.00s"/>
+      <rect x="41" y="192" width="214" height="3" rx="1.5" fill="#10B981" opacity="0.85"/>
+      <text x="148" y="212" class="node-title"><tspan x="148" dy="0">Leaflet.js Interactive</tspan><tspan x="148" dy="13.5">Map</tspan></text>
+      <rect x="83.3" y="235" width="129.4" height="18" rx="9" fill="#0D1117" stroke="#10B981" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="148" y="247.5" class="node-tech">React · Leaflet.js</text>
+      <text x="148" y="268" class="node-metric">Origin / Dest + GPS</text>
+    </g>
+    <g>
+      <rect x="312" y="191" width="216" height="88" rx="11" fill="#13203A" stroke="#38BDF8" stroke-width="1.7" class="node-card" style="animation-delay:0.45s"/>
+      <rect x="313" y="192" width="214" height="3" rx="1.5" fill="#38BDF8" opacity="0.85"/>
+      <text x="420" y="212" class="node-title"><tspan x="420" dy="0">FastAPI Gateway (REST</tspan><tspan x="420" dy="13.5">/route)</tspan></text>
+      <rect x="342.7" y="235" width="154.6" height="18" rx="9" fill="#0D1117" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="420" y="247.5" class="node-tech">FastAPI · JWT · SQLite</text>
+      <text x="420" y="268" class="node-metric">REST /route · Auth</text>
+    </g>
+    <g>
+      <rect x="584" y="134" width="216" height="88" rx="11" fill="#3B1F06" stroke="#F59E0B" stroke-width="1.7" class="node-card" style="animation-delay:0.90s"/>
+      <rect x="585" y="135" width="214" height="3" rx="1.5" fill="#F59E0B" opacity="0.85"/>
+      <text x="692" y="155" class="node-title"><tspan x="692" dy="0">Bengaluru Spatial Data &amp;</tspan><tspan x="692" dy="13.5">Risk Scorer</tspan></text>
+      <rect x="630.5" y="178" width="123.1" height="18" rx="9" fill="#0D1117" stroke="#F59E0B" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="692" y="190.5" class="node-tech">MCDA · SQLAlchemy</text>
+      <text x="692" y="211" class="node-metric">Crime · Light · Crowd · POI</text>
+    </g>
+    <g>
+      <rect x="584" y="248" width="216" height="88" rx="11" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.7" class="node-card" style="animation-delay:1.35s"/>
+      <rect x="585" y="249" width="214" height="3" rx="1.5" fill="#818CF8" opacity="0.85"/>
+      <text x="692" y="269" class="node-title"><tspan x="692" dy="0">NetworkX Weighted</tspan><tspan x="692" dy="13.5">Safe-Routing</tspan></text>
+      <rect x="624.1" y="292" width="135.7" height="18" rx="9" fill="#0D1117" stroke="#818CF8" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="692" y="304.5" class="node-tech">NetworkX · Dijkstra</text>
+      <text x="692" y="325" class="node-metric">Safest · Balanced · Fast</text>
+    </g>
+    <g>
+      <rect x="856" y="134" width="216" height="88" rx="11" fill="#042F2E" stroke="#10B981" stroke-width="1.7" class="node-card" style="animation-delay:1.80s"/>
+      <rect x="857" y="135" width="214" height="3" rx="1.5" fill="#10B981" opacity="0.85"/>
+      <text x="964" y="155" class="node-title"><tspan x="964" dy="0">GeoJSON Safe Path &amp; Risk</tspan><tspan x="964" dy="13.5">Breakdown</tspan></text>
+      <rect x="889.9" y="178" width="148.3" height="18" rx="9" fill="#0D1117" stroke="#10B981" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="964" y="190.5" class="node-tech">GeoJSON · MCDA Scores</text>
+      <text x="964" y="211" class="node-metric">15/15 Automated Tests</text>
+    </g>
+    <g>
+      <rect x="856" y="248" width="216" height="88" rx="11" fill="#3F0A0A" stroke="#FF2A2A" stroke-width="1.7" class="node-card" style="animation-delay:2.25s"/>
+      <rect x="857" y="249" width="214" height="3" rx="1.5" fill="#FF2A2A" opacity="0.85"/>
+      <text x="964" y="269" class="node-title"><tspan x="964" dy="0">High-Risk Crimson Alert</tspan><tspan x="964" dy="13.5">Branch</tspan></text>
+      <rect x="893.0" y="292" width="142.0" height="18" rx="9" fill="#0D1117" stroke="#FF2A2A" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="964" y="304.5" class="node-tech">Geofence · Deviation</text>
+      <text x="964" y="325" class="node-metric">Danger Zone Trigger</text>
+    </g>
+
+  <!-- Legend Footer -->
+  <circle cx="28" cy="382" r="4" fill="#38BDF8"/>
+  <text x="38" y="386" class="legend">Data Flow</text>
+  <circle cx="122" cy="382" r="4" fill="#FF2A2A"/>
+  <text x="132" y="386" class="legend">Risk / Alert Branch</text>
+  <circle cx="272" cy="382" r="4" fill="#10B981"/>
+  <text x="282" y="386" class="legend">Verified Output</text>
+  <text x="1088" y="386" text-anchor="end" class="legend">Pure CSS/SMIL SVG · Auto-generated from architecture.json</text>
+</svg>

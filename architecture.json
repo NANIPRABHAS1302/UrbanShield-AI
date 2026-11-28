@@ -1,0 +1,98 @@
+{
+  "id": "urbanshield-ai",
+  "title": "UrbanShield AI — Risk-Aware Safe Routing Architecture",
+  "subtitle": "Bengaluru Spatial Safety Intelligence · Explainable MCDA Risk Engine · Dijkstra Safe Routing (15/15 tests passing)",
+  "lanes": [
+    { "id": "client", "title": "Client & Ingestion", "accent": "#38BDF8" },
+    { "id": "api", "title": "Orchestration & API", "accent": "#818CF8" },
+    { "id": "compute", "title": "Spatial & Routing Engine", "accent": "#F59E0B" },
+    { "id": "output", "title": "Explainability & Output", "accent": "#10B981" }
+  ],
+  "nodes": [
+    {
+      "id": "leaflet_map",
+      "lane": "client",
+      "layer": 0,
+      "type": "start",
+      "label": "Leaflet.js Interactive Map",
+      "tech": "React · Leaflet.js",
+      "metric": "Origin / Dest + GPS",
+      "module": "src/App.jsx",
+      "description": "Interactive Bengaluru urban safety map capturing route queries, live GPS position, and incident reports.",
+      "io": "User coords & safety prefs → REST /route payload",
+      "fallback": "Falls back to cached Bengaluru bounds if GPS denied"
+    },
+    {
+      "id": "fastapi_gw",
+      "lane": "api",
+      "layer": 1,
+      "type": "process",
+      "label": "FastAPI Gateway (REST /route)",
+      "tech": "FastAPI · JWT · SQLite",
+      "metric": "REST /route · Auth",
+      "module": "main.py",
+      "description": "Validates JWT/Bcrypt sessions, orchestrates MCDA risk lookups, and logs geofence/incident telemetry.",
+      "io": "HTTP JSON request → Authenticated routing job",
+      "fallback": "Returns 422 schema validation error or cached corridor"
+    },
+    {
+      "id": "spatial_risk",
+      "lane": "compute",
+      "layer": 2,
+      "type": "data",
+      "label": "Bengaluru Spatial Data & Risk Scorer",
+      "tech": "MCDA · SQLAlchemy",
+      "metric": "Crime · Light · Crowd · POI",
+      "module": "risk_engine.py",
+      "description": "Scores every Bengaluru road segment using explainable Multi-Criteria Decision Analysis over crime, lighting, crowd, and emergency proximity.",
+      "io": "Road edges + incident DB → Composite risk weights",
+      "fallback": "Defaults missing telemetry layers to baseline corridor priors"
+    },
+    {
+      "id": "nx_router",
+      "lane": "compute",
+      "layer": 2,
+      "type": "decision",
+      "label": "NetworkX Weighted Safe-Routing",
+      "tech": "NetworkX · Dijkstra",
+      "metric": "Safest · Balanced · Fast",
+      "module": "router.py",
+      "description": "Runs weighted Dijkstra shortest-path across risk-penalized Bengaluru street graphs to produce 3 route trade-offs.",
+      "io": "Weighted graph → 3 ranked polyline routes",
+      "fallback": "Falls back to fastest path if risk-constrained path is disconnected"
+    },
+    {
+      "id": "safe_geojson",
+      "lane": "output",
+      "layer": 3,
+      "type": "output",
+      "label": "GeoJSON Safe Path & Risk Breakdown",
+      "tech": "GeoJSON · MCDA Scores",
+      "metric": "15/15 Automated Tests",
+      "module": "serializers.py",
+      "description": "Emits GeoJSON polylines, transparent segment risk factor breakdowns, and nearby emergency-service POIs.",
+      "io": "Ranked paths → GeoJSON FeatureCollection",
+      "fallback": "Gracefully omits optional POI markers on partial query"
+    },
+    {
+      "id": "crimson_alert",
+      "lane": "output",
+      "layer": 3,
+      "type": "error",
+      "label": "High-Risk Crimson Alert Branch",
+      "tech": "Geofence · Deviation",
+      "metric": "Danger Zone Trigger",
+      "module": "alerts.py",
+      "description": "Triggers crimson danger-zone & route-deviation warnings when a traveller crosses high-risk geofenced corridors.",
+      "io": "Live GPS / risk threshold → Crimson safety alert",
+      "fallback": "Queues offline alert banner + nearest emergency helpline"
+    }
+  ],
+  "edges": [
+    { "from": "leaflet_map", "to": "fastapi_gw", "label": "REST/JSON", "kind": "data" },
+    { "from": "fastapi_gw", "to": "spatial_risk", "label": "Query Bounds", "kind": "data" },
+    { "from": "spatial_risk", "to": "nx_router", "label": "Risk Weights", "kind": "data" },
+    { "from": "nx_router", "to": "safe_geojson", "label": "GeoJSON", "kind": "output" },
+    { "from": "nx_router", "to": "crimson_alert", "label": "High Risk", "kind": "alert" }
+  ]
+}

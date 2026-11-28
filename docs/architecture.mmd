@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph client["Client & Ingestion"]
+    leaflet_map["Leaflet.js Interactive Map<br/>[React · Leaflet.js]<br/>Origin / Dest + GPS"]
+  end
+  subgraph api["Orchestration & API"]
+    fastapi_gw["FastAPI Gateway (REST /route)<br/>[FastAPI · JWT · SQLite]<br/>REST /route · Auth"]
+  end
+  subgraph compute["Spatial & Routing Engine"]
+    spatial_risk[("Bengaluru Spatial Data & Risk Scorer<br/>[MCDA · SQLAlchemy]<br/>Crime · Light · Crowd · POI")]
+    nx_router{"NetworkX Weighted Safe-Routing<br/>[NetworkX · Dijkstra]<br/>Safest · Balanced · Fast"}
+  end
+  subgraph output["Explainability & Output"]
+    safe_geojson[("GeoJSON Safe Path & Risk Breakdown<br/>[GeoJSON · MCDA Scores]<br/>15/15 Automated Tests")]
+    crimson_alert["High-Risk Crimson Alert Branch<br/>[Geofence · Deviation]<br/>Danger Zone Trigger"]
+  end
+  leaflet_map -->|"REST/JSON"| fastapi_gw
+  fastapi_gw -->|"Query Bounds"| spatial_risk
+  spatial_risk -->|"Risk Weights"| nx_router
+  nx_router -->|"GeoJSON"| safe_geojson
+  nx_router -.->|"High Risk"| crimson_alert
+  classDef data fill:#3B1F06,stroke:#F59E0B,color:#F8FAFC;
+  classDef process fill:#13203A,stroke:#38BDF8,color:#F8FAFC;
+  classDef decision fill:#1E1B4B,stroke:#818CF8,color:#F8FAFC;
+  classDef error fill:#3F0A0A,stroke:#FF2A2A,color:#F8FAFC;
+  classDef output fill:#042F2E,stroke:#10B981,color:#F8FAFC;
+  classDef start fill:#064E3B,stroke:#10B981,color:#F8FAFC;
+  class leaflet_map start;
+  class fastapi_gw process;
+  class spatial_risk data;
+  class nx_router decision;
+  class safe_geojson output;
+  class crimson_alert error;
