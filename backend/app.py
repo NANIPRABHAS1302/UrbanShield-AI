@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
@@ -11,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .safety_engine import SafetyEngine
 from .profile_manager import ProfileManager
@@ -29,17 +30,24 @@ logger = logging.getLogger("urbanshield")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
+_raw_origins = os.getenv(
+    "URBANSHIELD_CORS_ORIGINS",
+    "http://127.0.0.1:8000,http://localhost:8000",
+)
+ALLOWED_CORS_ORIGINS = [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
+ALLOW_CREDENTIALS = "*" not in ALLOWED_CORS_ORIGINS
+
 app = FastAPI(
     title="UrbanShield AI",
-    version="1.0.0",
+    version="2.0.0-alpha",
     description="Predictive safety intelligence platform for urban mobility.",
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_CORS_ORIGINS,
+    allow_credentials=ALLOW_CREDENTIALS,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "Accept"],
 )
 
 @app.middleware("http")
@@ -63,53 +71,72 @@ command_center = SafetyCommandCenter(engine.store)
 
 
 class RouteAnalysisRequest(BaseModel):
-    start_zone: str = Field(default="central_station")
-    end_zone: str = Field(default="tech_park")
+    start_zone: str = Field(default="central_station", min_length=1, max_length=64)
+    end_zone: str = Field(default="tech_park", min_length=1, max_length=64)
     departure_time: Optional[datetime] = None
     women_mode: bool = False
     route_preference: Literal["safest", "balanced", "fastest"] = "safest"
+    user_lat: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    user_lng: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
 
 
 class IncidentRequest(BaseModel):
-    zone_id: str
-    incident_type: str = "suspicious_activity"
-    description: str = ""
+    zone_id: str = Field(..., min_length=1, max_length=64)
+    incident_type: str = Field(default="suspicious_activity", min_length=1, max_length=64)
+    description: str = Field(default="", max_length=1000)
     severity: Literal["low", "medium", "high", "critical"] = "medium"
+
+    @field_validator("zone_id", "incident_type", "description", mode="before")
+    @classmethod
+    def _strip_text(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class SOSRequest(BaseModel):
-    zone_id: str
-    user_name: str = "UrbanShield User"
-    message: str = ""
-    lat: Optional[float] = None
-    lng: Optional[float] = None
-    risk_level: str = "UNKNOWN"
+    zone_id: str = Field(..., min_length=1, max_length=64)
+    user_name: str = Field(default="UrbanShield User", min_length=1, max_length=120)
+    message: str = Field(default="", max_length=1000)
+    lat: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    lng: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    risk_level: Literal["LOW", "MODERATE", "HIGH", "CRITICAL", "UNKNOWN"] = "UNKNOWN"
     women_mode: bool = False
-    sos_category: Optional[str] = "unsafe_area"
+    sos_category: Optional[str] = Field(default="unsafe_area", max_length=64)
+
+    @field_validator("lat", "lng", mode="before")
+    @classmethod
+    def _empty_coord_to_none(cls, value: object) -> object:
+        if value == "" or value is None:
+            return None
+        return value
+
+    @field_validator("risk_level", mode="before")
+    @classmethod
+    def _upper_risk_level(cls, value: object) -> object:
+        return value.strip().upper() if isinstance(value, str) else value
 
 
 class ContactRequest(BaseModel):
-    id: str
-    name: str
-    phone: str
-    type: str = "emergency"
-    priority: int = 2
+    id: str = Field(..., min_length=1, max_length=64)
+    name: str = Field(..., min_length=1, max_length=120)
+    phone: str = Field(..., min_length=3, max_length=32)
+    type: str = Field(default="emergency", min_length=1, max_length=32)
+    priority: int = Field(default=2, ge=1, le=5)
 
 
 class ProfileRequest(BaseModel):
-    name: str
-    email: str
-    phone: str
-    gender: str = "prefer_not_to_say"
-    home_location: str = ""
-    work_location: str = ""
-    blood_group: str = ""
+    name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=254)
+    phone: str = Field(..., min_length=7, max_length=32)
+    gender: str = Field(default="prefer_not_to_say", max_length=32)
+    home_location: str = Field(default="", max_length=200)
+    work_location: str = Field(default="", max_length=200)
+    blood_group: str = Field(default="", max_length=8)
 
 
 class GuardianRequest(BaseModel):
-    name: str
-    relationship: str = "Other"
-    phone: str
+    name: str = Field(..., min_length=1, max_length=120)
+    relationship: str = Field(default="Other", max_length=64)
+    phone: str = Field(..., min_length=7, max_length=32)
 
 
 @app.get("/api/health")
@@ -154,7 +181,7 @@ def incidents() -> dict[str, object]:
 @app.post("/api/incidents")
 def report_incident(payload: IncidentRequest) -> dict[str, object]:
     try:
-        return {"incident": engine.report_incident(payload.dict())}
+        return {"incident": engine.report_incident(payload.model_dump())}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -167,7 +194,7 @@ def sos_events() -> dict[str, object]:
 @app.post("/api/sos")
 def trigger_sos(payload: SOSRequest) -> dict[str, object]:
     try:
-        return {"sos_event": engine.trigger_sos(payload.dict())}
+        return {"sos_event": engine.trigger_sos(payload.model_dump())}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -198,7 +225,7 @@ def add_guardian_contact(payload: ContactRequest) -> dict[str, object]:
         if c.get("id") == payload.id:
             raise HTTPException(status_code=400, detail="Contact with this ID already exists.")
     
-    new_contact = payload.dict()
+    new_contact = payload.model_dump()
     contacts.append(new_contact)
     engine.store.write_json("emergency_contacts.json", contacts)
     return {"status": "success", "contact": new_contact}
@@ -248,7 +275,7 @@ def get_profile() -> dict[str, object]:
 @app.post("/api/profile")
 def save_profile(payload: ProfileRequest) -> dict[str, object]:
     try:
-        return {"profile": profile_mgr.save_profile(payload.dict())}
+        return {"profile": profile_mgr.save_profile(payload.model_dump())}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -263,7 +290,7 @@ def list_guardians() -> dict[str, object]:
 @app.post("/api/guardians")
 def add_guardian(payload: GuardianRequest) -> dict[str, object]:
     try:
-        return {"guardian": guardian_mgr.add_guardian(payload.dict())}
+        return {"guardian": guardian_mgr.add_guardian(payload.model_dump())}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

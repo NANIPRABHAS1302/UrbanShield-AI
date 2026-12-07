@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>UrbanShield AI — Safety & Risk Trends</title>
+    <title>UrbanShield AI — Safety &amp; Risk Trends</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="../style.css" />
   </head>
   <body>
@@ -12,12 +25,13 @@
         <span class="brand-mark">US</span>
         <span>UrbanShield AI</span>
       </a>
-      
-      <nav class="nav">
+
+      <nav class="nav" aria-label="Main navigation">
         <a href="../index.html">Overview</a>
         <a href="dashboard.html">Dashboard</a>
         <a href="route_analysis.html">Routes</a>
         <a href="women_mode.html">Women Mode</a>
+        <a href="incidents.html">Incidents</a>
         <a href="sos.html">SOS</a>
         <a href="guardian_dashboard.html">Guardian</a>
         <a href="guardians.html">Contacts</a>
@@ -25,16 +39,17 @@
         <a href="live_tracking.html">Live Track</a>
         <a href="mobility_services.html">Mobility</a>
         <a href="emergency_hub.html">Emergency</a>
+        <a class="active" href="safety_trends.html">Trends</a>
       </nav>
 
       <div class="header-actions">
         <div class="sys-info">
           <div class="sys-info-item" id="sysLocation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Detecting...</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Manual / Select zone</span>
           </div>
           <div class="sys-info-item" id="sysTime">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span>00:00:00</span>
           </div>
         </div>
@@ -47,41 +62,24 @@
     <main class="shell">
       <section class="page-head">
         <div>
-          <h1>Safety Trends & AI Confidence</h1>
-          <p>Longitudinal zone safety metrics, predictive model performance, and chronological danger windows.</p>
+          <h1>Safety Trends &amp; Risk Weights</h1>
+          <p>Zone risk breakdown, time-of-day weight profiles, and pipeline overview.</p>
         </div>
-        <div class="status-pill"><span class="status-dot"></span>Inference Active</div>
-      </section>
-
-      <!-- Stats row -->
-      <section class="grid three" style="margin-bottom: 24px;">
-        <div class="metric-card">
-          <div class="metric-label">CNN Confidence</div>
-          <div class="metric-value">91.4%</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-label">GNN Recall</div>
-          <div class="metric-value">88.7%</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-label">Simulated MARL Mitigations</div>
-          <div class="metric-value">0.32 max</div>
-        </div>
+        <div class="status-pill"><span class="status-dot"></span>Active</div>
       </section>
 
       <div class="grid two">
-        <!-- Zone Safety Breakdown Table -->
         <section class="surface">
-          <h2>Predictive Safety Trends By Zone</h2>
-          <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">Dynamic breakdown of camera feed anomaly index, crime statistics, and average patrol coverage.</p>
-          
+          <h2>Safety Trends By Zone</h2>
+          <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">Breakdown of base risk score, CCTV coverage, and police response ETA.</p>
+
           <table class="premium-table">
             <thead>
               <tr>
                 <th>Zone Name</th>
                 <th>Base Risk</th>
                 <th>CCTV Coverage</th>
-                <th>Patrol Speed</th>
+                <th>Police ETA</th>
               </tr>
             </thead>
             <tbody id="safetyTrendsTableBody">
@@ -92,25 +90,24 @@
           </table>
         </section>
 
-        <!-- Time periods and model confidence -->
         <div class="grid">
           <section class="surface">
             <h2>Time-of-Day Risk Windows</h2>
-            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">Systematic risk adjustments based on departure hour weighting multipliers.</p>
-            
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">Risk multipliers applied based on selected departure hour.</p>
+
             <div class="list" id="timeWeightsList">
               <p class="empty">Loading weights...</p>
             </div>
           </section>
 
           <section class="surface">
-            <h2>AI Model Pipeline Lifecycle</h2>
-            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">How data flows through CNN telemetry, GNN pathweights, MARL simulation, and RiskClassifier combine logic.</p>
+            <h2>Pipeline Signal Layers</h2>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">Weighted risk aggregation across graph routing, CCTV telemetry, incident logs, time-of-day, and women safety rules.</p>
             <div class="pipeline" id="trendsPipelineList">
-              <span>CNN CCTV Telemetry</span>
-              <span>GNN Path Weights</span>
-              <span>MARL Mitigation Adjusters</span>
-              <span>Classifier combine()</span>
+              <span>Simulated CCTV Telemetry</span>
+              <span>NetworkX Graph Weights</span>
+              <span>Simulated MARL Mitigation</span>
+              <span>RiskClassifier.combine()</span>
             </div>
           </section>
         </div>

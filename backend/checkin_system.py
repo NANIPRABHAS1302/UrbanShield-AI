@@ -20,7 +20,7 @@ class SafetyCommandCenter:
         profile = self.store.read_json("user_profiles.json", default={})
         police = self.store.read_json("police_stations.json", default={"stations": []})
         hospitals = self.store.read_json("hospitals.json", default={"hospitals": []})
-        incidents = self.store.read_json("incident_reports.json", default=[])
+        incidents = self.store.read_json("incidents.json", default=[])
         danger = self.store.read_json("danger_zones.json", default=[])
 
         # Calculate city-wide safety average

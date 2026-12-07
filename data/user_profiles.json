@@ -1,9 +1,9 @@
 {
-  "name": "Jyothika",
-  "email": "naniprabhas1302@gmail.com",
-  "phone": "9347011437",
-  "gender": "female",
-  "home_location": "Marthahalli",
-  "work_location": "Electronic City",
-  "blood_group": "B+"
+  "name": "Demo Commuter",
+  "email": "commuter.demo@urbanshield.example",
+  "phone": "+91-90000-00000",
+  "gender": "prefer_not_to_say",
+  "home_location": "Jayanagar, Bengaluru",
+  "work_location": "Tech Park, Bengaluru",
+  "blood_group": "O+"
 }

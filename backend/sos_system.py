@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 from uuid import uuid4
 
 from .data_store import JsonDataStore
 from .utils import now_utc_iso
+
+
+def _normalize_phone(phone: str) -> str:
+    return re.sub(r"[\s\-\(\)]", "", str(phone or "").strip())
 
 
 class SOSSystem:
@@ -35,12 +40,36 @@ class SOSSystem:
             self.store.read_json("emergency_contacts.json", default=[]),
             key=lambda item: item.get("priority", 99),
         )
-        selected_contacts = [
-            contact
-            for contact in contacts
-            if contact["type"] in {"police", "emergency", "women_safety"}
-            or contact.get("priority") == 1
-        ]
+        selected_contacts: list[dict[str, Any]] = []
+        seen_phones: set[str] = set()
+
+        for contact in contacts:
+            if (
+                contact.get("type") in {"police", "emergency", "women_safety", "guardian"}
+                or contact.get("priority") == 1
+            ):
+                norm_phone = _normalize_phone(contact.get("phone", ""))
+                if norm_phone:
+                    seen_phones.add(norm_phone)
+                selected_contacts.append(contact)
+
+        guardians = self.store.read_json("guardian_contacts.json", default=[])
+        for guardian in guardians:
+            norm_phone = _normalize_phone(guardian.get("phone", ""))
+            if norm_phone and norm_phone in seen_phones:
+                continue
+            if norm_phone:
+                seen_phones.add(norm_phone)
+            selected_contacts.append(
+                {
+                    "id": guardian.get("id", f"GRD-{uuid4().hex[:6].upper()}"),
+                    "name": guardian.get("name", "Guardian"),
+                    "type": "guardian",
+                    "relationship": guardian.get("relationship", "Guardian"),
+                    "phone": guardian.get("phone", ""),
+                    "priority": 1,
+                }
+            )
 
         event = {
             "id": f"SOS-{uuid4().hex[:8].upper()}",
