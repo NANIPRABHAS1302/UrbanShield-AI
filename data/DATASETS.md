@@ -19,6 +19,7 @@ Every external geospatial and environmental dataset used by UrbanShield AI is do
   2. Pass 1 indexes node coordinates inside each place's buffered bounding box (`±0.04°`) and extracts node POIs (`amenity=police|hospital|clinic|fire_station`, `highway=bus_stop|street_lamp`, `public_transport=*`, `railway=station|halt|subway_entrance`, `aeroway=aerodrome|terminal`, `harbour=yes`, `landuse=port`, `office=it`).
   3. Pass 2 extracts highway class mix (`motorway` through `footway`), road `lit=yes` tags, and polygon POI centroids.
   4. Aggregates features into H3 Resolution 8 cells (`h3>=4.0.0`) with closed `[lng, lat]` GeoJSON polygon rings and Haversine distances to nearest emergency facilities.
+  5. **Uncapped Scoring vs. Display Marker Cap**: All per-cell nearest-police/hospital/fire distances (`nearest_distance_km`) and transit stop counts (`transit_stop_count`) are computed over the **full uncapped OSM feature set** inside the buffered bounding box before browser display markers are deduplicated and capped (`police: 150`, `hospitals: 200`, `fire_stations: 80`, `transit_stops: 250`, `airports_ports: 100`) to keep client Leaflet rendering fast.
 
 ### 2. WorldPop India — 1 km Population Density GeoTIFF (2020)
 - **Source**: WorldPop, School of Geography and Environmental Science, University of Southampton

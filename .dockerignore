@@ -1,0 +1,31 @@
+# Version control & local virtual environments
+.git
+.github
+.gitignore
+.venv
+venv
+
+# Raw geospatial downloads & transient caches
+data/raw/
+data/cache/
+*.osm.pbf
+*.tif
+*.tiff
+*.kml
+
+# Development, tests, offline ETL scripts & docs
+tests/
+tools/
+docs/
+requirements-etl.txt
+requirements-dev.txt
+UrbanShield_AI_Demo.mp4
+
+# Secrets & Python/runtime caches
+.env
+.env.*
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+*.tmp
+*.log

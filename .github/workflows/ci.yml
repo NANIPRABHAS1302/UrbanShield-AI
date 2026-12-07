@@ -1,0 +1,40 @@
+name: UrbanShield AI CI
+
+on:
+  push:
+    branches: ["main", "upgrade/v2"]
+  pull_request:
+    branches: ["main", "upgrade/v2"]
+
+jobs:
+  test:
+    name: Pytest Suite (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install test dependencies
+        run: pip install --no-cache-dir -r requirements-dev.txt
+
+      - name: Run pytest verification suite
+        run: pytest -v
+
+  docker:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build slim production Docker image
+        run: docker build -t urbanshield-ai:ci .
