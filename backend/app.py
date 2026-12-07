@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -18,6 +18,9 @@ from .safety_engine import SafetyEngine
 from .profile_manager import ProfileManager
 from .guardian_manager import GuardianManager
 from .checkin_system import SafetyCommandCenter
+from .core.config import settings
+from .core.providers import get_provider_status
+from .core.india_service import IndiaPlaceService
 
 # Structured Logging Setup
 logging.basicConfig(
@@ -30,17 +33,13 @@ logger = logging.getLogger("urbanshield")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
-_raw_origins = os.getenv(
-    "URBANSHIELD_CORS_ORIGINS",
-    "http://127.0.0.1:8000,http://localhost:8000",
-)
-ALLOWED_CORS_ORIGINS = [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
-ALLOW_CREDENTIALS = "*" not in ALLOWED_CORS_ORIGINS
+ALLOWED_CORS_ORIGINS = list(settings.cors_origins)
+ALLOW_CREDENTIALS = settings.allow_credentials
 
 app = FastAPI(
     title="UrbanShield AI",
     version="2.0.0-alpha",
-    description="Predictive safety intelligence platform for urban mobility.",
+    description="All-India Environmental Safety Risk Index & Urban Mobility Intelligence Platform.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -68,6 +67,7 @@ engine = SafetyEngine()
 profile_mgr = ProfileManager(engine.store)
 guardian_mgr = GuardianManager(engine.store)
 command_center = SafetyCommandCenter(engine.store)
+india_service = IndiaPlaceService()
 
 
 class RouteAnalysisRequest(BaseModel):
@@ -341,6 +341,34 @@ def get_emergency_services() -> dict[str, object]:
             "child_helpline": "1098",
         },
     }
+
+
+# --- System Providers & All-India Environmental Safety Endpoints ---
+
+@app.get("/api/system/providers")
+def system_providers() -> dict[str, object]:
+    return get_provider_status()
+
+
+@app.get("/api/india/regions")
+def india_regions() -> dict[str, object]:
+    return india_service.list_regions()
+
+
+@app.get("/api/india/places")
+def india_places() -> dict[str, object]:
+    return india_service.list_places()
+
+
+@app.get("/api/india/places/{slug}/grid")
+def india_place_grid(
+    slug: str,
+    hour: Optional[int] = Query(default=None, ge=0, le=23),
+) -> dict[str, object]:
+    try:
+        return india_service.get_place_grid(slug=slug, hour=hour)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 # Static frontend is mounted last so /api routes continue to take precedence.

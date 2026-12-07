@@ -2,6 +2,10 @@ const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000/a
 const appState = {
   zones: [],
   fullZones: [],
+  indiaRegions: [],
+  indiaPlaces: [],
+  selectedStateIso: null,
+  selectedPlaceSlug: null,
   // Transient in-memory GPS state only — never persisted to localStorage,
   // and never sent to the backend except when the user explicitly runs an analysis or SOS.
   sessionLocation: null,
@@ -1502,12 +1506,332 @@ async function loadCommandCenter() {
   }
 }
 
+// =========================================================================
+// All-India Topbar Selector (28 States + 8 UTs) & H3 Six-Zone Overlay
+// =========================================================================
+const envOverlayState = {
+  h3Layer: null,
+  infraLayers: {},
+  currentGridData: null,
+};
+
+function populateHourSelector() {
+  const sel = $("#envHourSelect");
+  if (!sel || sel.options.length > 0) return;
+  const nowHour = new Date().getHours();
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement("option");
+    opt.value = String(h);
+    opt.textContent = `${String(h).padStart(2, "0")}:00`;
+    if (h === nowHour) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener("change", () => {
+    if (appState.selectedPlaceSlug) {
+      loadAndRenderPlaceGrid(appState.selectedPlaceSlug, Number(sel.value));
+    }
+  });
+}
+
+function clearEnvLayers() {
+  if (!mapInstance) return;
+  if (envOverlayState.h3Layer && mapInstance.hasLayer(envOverlayState.h3Layer)) {
+    mapInstance.removeLayer(envOverlayState.h3Layer);
+  }
+  envOverlayState.h3Layer = null;
+  Object.values(envOverlayState.infraLayers).forEach((layer) => {
+    if (layer && mapInstance.hasLayer(layer)) {
+      mapInstance.removeLayer(layer);
+    }
+  });
+  envOverlayState.infraLayers = {};
+}
+
+function syncInfraLayerVisibility() {
+  if (!mapInstance) return;
+  $$("[data-infra-layer]").forEach((checkbox) => {
+    const key = checkbox.dataset.infraLayer;
+    const layer = key === "h3_grid" ? envOverlayState.h3Layer : envOverlayState.infraLayers[key];
+    if (!layer) return;
+    if (checkbox.checked) {
+      if (!mapInstance.hasLayer(layer)) layer.addTo(mapInstance);
+    } else if (mapInstance.hasLayer(layer)) {
+      mapInstance.removeLayer(layer);
+    }
+  });
+}
+
+function bindInfraLayerToggles() {
+  $$("[data-infra-layer]").forEach((checkbox) => {
+    if (checkbox.dataset.bound) return;
+    checkbox.dataset.bound = "true";
+    checkbox.addEventListener("change", syncInfraLayerVisibility);
+  });
+}
+
+function renderFactorRows(factors = {}) {
+  return Object.entries(factors)
+    .map(([name, info]) => {
+      const src = info.source || "unobserved";
+      const conf = info.confidence || "low";
+      return `<div style="margin-top:4px;font-size:0.78rem;">
+        <strong>${escapeHtml(name.replaceAll("_", " "))}:</strong> ${Math.round((info.risk || 0) * 100)}%
+        <span class="source-badge ${escapeHtml(src)}">${escapeHtml(src)}</span>
+        <span class="source-badge">${escapeHtml(conf)} conf</span>
+        <div style="opacity:0.85;">${escapeHtml(info.detail || "")}</div>
+      </div>`;
+    })
+    .join("");
+}
+
+async function loadAndRenderPlaceGrid(slug, hourOverride = null) {
+  const noticeEl = $("#onboardNotice");
+  const titleEl = $("#envIndexTitle");
+  const subtitleEl = $("#envPlaceSubtitle");
+  const attrEl = $("#envAttributions");
+
+  if (!mapInstance || typeof L === "undefined") return;
+
+  const hourSel = $("#envHourSelect");
+  const hour = hourOverride !== null ? hourOverride : hourSel ? Number(hourSel.value) : new Date().getHours();
+
+  try {
+    const grid = await api(`/india/places/${encodeURIComponent(slug)}/grid?hour=${hour}`);
+    envOverlayState.currentGridData = grid;
+    clearEnvLayers();
+
+    if (noticeEl) noticeEl.style.display = "none";
+    if (titleEl) {
+      titleEl.textContent = `Environmental Safety Risk Index — ${grid.place.name} (${grid.place.state_iso})`;
+    }
+    if (subtitleEl) {
+      const w = grid.weather || {};
+      const wText =
+        w.temperature_c !== null && w.temperature_c !== undefined
+          ? `Weather: ${w.temperature_c}°C, precip ${w.precipitation_mm ?? 0} mm (${w.source})`
+          : "Weather: unobserved";
+      subtitleEl.textContent = `${grid.place.h3_cell_count} H3 Res-8 cells • ${String(grid.hour).padStart(2, "0")}:00 • ${wText} • Physical & civic risk index (not crime prediction)`;
+    }
+    if (attrEl && Array.isArray(grid.attributions)) {
+      attrEl.innerHTML = grid.attributions.map((a) => `<span>${escapeHtml(a)}</span>`).join("");
+    }
+
+    // Render H3 GeoJSON FeatureCollection
+    envOverlayState.h3Layer = L.geoJSON(grid, {
+      style: (feature) => {
+        const color = feature?.properties?.zone_color || "#EAB308";
+        return {
+          color,
+          fillColor: color,
+          weight: 1,
+          opacity: 0.8,
+          fillOpacity: 0.42,
+        };
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(`
+          <div style="font-family:'Inter',sans-serif;max-width:280px;">
+            <strong style="font-size:0.94rem;">${escapeHtml(p.index_name || "Environmental Safety Risk Index")}</strong><br/>
+            <span style="display:inline-block;margin:4px 0;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:0.75rem;background:${escapeHtml(p.zone_color || "#EAB308")};">${escapeHtml(p.zone_label || p.zone_code)} (${Math.round((p.score || 0) * 100)}%)</span>
+            <span style="font-size:0.76rem;opacity:0.85;"> • 4-band: ${escapeHtml(p.risk_level || "")} • Conf: ${Math.round((p.confidence || 0) * 100)}%</span>
+            <div style="font-size:0.76rem;margin-top:4px;opacity:0.85;">H3 Cell: <code>${escapeHtml(p.h3_index || "")}</code></div>
+            ${renderFactorRows(p.factors)}
+          </div>
+        `);
+      },
+    });
+
+    // Build toggleable infrastructure layers
+    const infraStyles = {
+      police: { label: "Police", color: getCssVar("--blue", "#1d4ed8"), radius: 6 },
+      hospitals: { label: "Hospital", color: getCssVar("--green", "#047857"), radius: 6 },
+      fire_stations: { label: "Fire Station", color: getCssVar("--red", "#b91c1c"), radius: 6 },
+      transit_stops: { label: "Transit Stop", color: getCssVar("--purple", "#6d28d9"), radius: 4 },
+      airports_ports: { label: "Hub / Port / Airport", color: getCssVar("--amber", "#b45309"), radius: 7 },
+    };
+
+    const infra = grid.infrastructure || {};
+    Object.entries(infraStyles).forEach(([bucket, style]) => {
+      const group = L.layerGroup();
+      (infra[bucket] || []).forEach((item) => {
+        L.circleMarker([item.lat, item.lng], {
+          radius: style.radius,
+          color: style.color,
+          fillColor: style.color,
+          fillOpacity: 0.9,
+          weight: 2,
+        })
+          .addTo(group)
+          .bindPopup(
+            `<strong>${escapeHtml(style.label)}: ${escapeHtml(item.name)}</strong><br/>Type: ${escapeHtml(
+              item.kind || bucket
+            )}<br/><span class="source-badge observed">observed</span> (OpenStreetMap)`
+          );
+      });
+      envOverlayState.infraLayers[bucket] = group;
+    });
+
+    syncInfraLayerVisibility();
+
+    if (Array.isArray(grid.place.bbox) && grid.place.bbox.length === 4) {
+      const [minLat, minLng, maxLat, maxLng] = grid.place.bbox;
+      mapInstance.fitBounds(
+        [
+          [minLat, minLng],
+          [maxLat, maxLng],
+        ],
+        { padding: [24, 24] }
+      );
+    } else if (Array.isArray(grid.place.center) && grid.place.center.length === 2) {
+      mapInstance.setView(grid.place.center, 12);
+    }
+  } catch (err) {
+    if (noticeEl) {
+      noticeEl.style.display = "block";
+      noticeEl.textContent = `Could not load place grid: ${err.message}`;
+    }
+  }
+}
+
+function showRegionOnboardingState(region) {
+  clearEnvLayers();
+  const noticeEl = $("#onboardNotice");
+  const titleEl = $("#envIndexTitle");
+  const subtitleEl = $("#envPlaceSubtitle");
+
+  if (titleEl) {
+    titleEl.textContent = `All-India Navigation — ${region.name} (${region.iso_code})`;
+  }
+  if (subtitleEl) {
+    subtitleEl.textContent = `Capital: ${region.capital} • ERSS Helpline: ${region.erss_number} • Geofabrik extract: ${region.geofabrik_extract}`;
+  }
+  if (noticeEl) {
+    noticeEl.style.display = "block";
+    noticeEl.innerHTML = `
+      <strong>${escapeHtml(region.name)} (${escapeHtml(region.iso_code)}) is ready to onboard.</strong>
+      No fabricated safety scores are shown for un-onboarded regions. Run the reusable H3 Res-8 onboarder with real OSM + WorldPop data:
+      <code>${escapeHtml(region.onboarding_command)}</code>
+    `;
+  }
+
+  if (mapInstance && Array.isArray(region.bbox) && region.bbox.length === 4) {
+    const [minLat, minLng, maxLat, maxLng] = region.bbox;
+    mapInstance.fitBounds(
+      [
+        [minLat, minLng],
+        [maxLat, maxLng],
+      ],
+      { padding: [24, 24] }
+    );
+  }
+}
+
+async function initAllIndiaSwitcher() {
+  const headerActions = $(".header-actions");
+  if (!headerActions) return;
+
+  try {
+    const [regionsRes, placesRes] = await Promise.all([api("/india/regions"), api("/india/places")]);
+    appState.indiaRegions = regionsRes.regions || [];
+    appState.indiaPlaces = placesRes.places || [];
+
+    if (!appState.indiaRegions.length) return;
+
+    const switcher = document.createElement("div");
+    switcher.className = "india-switcher";
+    switcher.setAttribute("aria-label", "All-India State and Place Selector");
+    switcher.innerHTML = `
+      <select id="indiaStateSelect" aria-label="Select Indian State or Union Territory"></select>
+      <span class="india-switcher-arrow" aria-hidden="true">&rarr;</span>
+      <select id="indiaPlaceSelect" aria-label="Select Onboarded Place"></select>
+    `;
+    headerActions.insertBefore(switcher, headerActions.firstChild);
+
+    const stateSel = $("#indiaStateSelect");
+    const placeSel = $("#indiaPlaceSelect");
+
+    const states = appState.indiaRegions.filter((r) => r.type === "state");
+    const uts = appState.indiaRegions.filter((r) => r.type === "ut");
+
+    const buildGroup = (label, list) =>
+      `<optgroup label="${escapeHtml(label)}">${list
+        .map((r) => {
+          const tag = r.onboarded_count > 0 ? ` (${r.onboarded_count} onboarded)` : "";
+          return `<option value="${escapeHtml(r.iso_code)}">${escapeHtml(r.name)}${tag}</option>`;
+        })
+        .join("")}</optgroup>`;
+
+    stateSel.innerHTML = buildGroup(`States (${states.length})`, states) + buildGroup(`Union Territories (${uts.length})`, uts);
+
+    let savedState = "IN-KA";
+    let savedPlace = "bengaluru";
+    try {
+      savedState = localStorage.getItem("urbanshield_state") || savedState;
+      savedPlace = localStorage.getItem("urbanshield_place") || savedPlace;
+    } catch (_) {}
+
+    const syncPlaceDropdown = (isoCode, preferredPlace = null) => {
+      const region = appState.indiaRegions.find((r) => r.iso_code === isoCode) || appState.indiaRegions[0];
+      appState.selectedStateIso = region.iso_code;
+      const onboarded = region.onboarded_places || [];
+
+      if (onboarded.length) {
+        placeSel.innerHTML = onboarded
+          .map((p) => `<option value="${escapeHtml(p.slug)}">${escapeHtml(p.name)} (Onboarded • ${p.h3_cell_count} H3)</option>`)
+          .join("");
+        const chosen = onboarded.some((p) => p.slug === preferredPlace) ? preferredPlace : onboarded[0].slug;
+        placeSel.value = chosen;
+        appState.selectedPlaceSlug = chosen;
+      } else {
+        placeSel.innerHTML = `<option value="">Ready to onboard via onboard_place.py</option>`;
+        appState.selectedPlaceSlug = null;
+      }
+
+      try {
+        localStorage.setItem("urbanshield_state", region.iso_code);
+        localStorage.setItem("urbanshield_place", appState.selectedPlaceSlug || "");
+      } catch (_) {}
+
+      if (mapInstance) {
+        if (appState.selectedPlaceSlug) {
+          loadAndRenderPlaceGrid(appState.selectedPlaceSlug);
+        } else {
+          showRegionOnboardingState(region);
+        }
+      }
+    };
+
+    stateSel.value = appState.indiaRegions.some((r) => r.iso_code === savedState) ? savedState : "IN-KA";
+    syncPlaceDropdown(stateSel.value, savedPlace);
+
+    stateSel.addEventListener("change", () => {
+      syncPlaceDropdown(stateSel.value, null);
+    });
+
+    placeSel.addEventListener("change", () => {
+      const slug = placeSel.value || null;
+      appState.selectedPlaceSlug = slug;
+      try {
+        localStorage.setItem("urbanshield_place", slug || "");
+      } catch (_) {}
+      if (slug) {
+        loadAndRenderPlaceGrid(slug);
+      }
+    });
+  } catch (err) {
+    console.warn("All-India switcher unavailable:", err);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     initTheme();
     initClock();
     initHeaderLocationBadge();
     initDepartureTimeInputs();
+    populateHourSelector();
+    bindInfraLayerToggles();
     await loadZones();
     bindLocationButtons();
     bindRouteForms();
@@ -1517,6 +1841,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindProfileForm();
     bindGuardiansForm();
     await loadDashboard();
+    await initAllIndiaSwitcher();
     await loadIncidents();
     await loadCommandCenter();
     await loadSosContacts();

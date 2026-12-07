@@ -90,26 +90,42 @@
 
       <section class="grid two">
         <div class="surface">
-          <h2>Predictive Safety Overlay</h2>
-          <div id="safetyMap" class="map-container" aria-label="Bengaluru city safety risk overlay map"></div>
+          <div class="split-actions">
+            <div>
+              <h2 id="envIndexTitle">Environmental Safety Risk Index — H3 Res 8</h2>
+              <p id="envPlaceSubtitle" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Physical &amp; civic infrastructure risk index (not crime prediction).</p>
+            </div>
+            <label style="flex-direction:row;align-items:center;gap:8px;white-space:nowrap;">
+              <span>Hour:</span>
+              <select id="envHourSelect" style="width:auto;min-height:34px;padding:4px 10px;"></select>
+            </label>
+          </div>
 
-          <div class="map-legend" role="region" aria-label="Map safety legend">
-            <div class="legend-item">
-              <span class="legend-swatch low" aria-hidden="true"></span>
-              <span>LOW Risk Zone (&lt;50%) — Solid Green</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-swatch moderate" aria-hidden="true"></span>
-              <span>MODERATE / Watch Zone (50–74%) — Dashed Amber</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-swatch high" aria-hidden="true"></span>
-              <span>HIGH / CRITICAL Zone (&ge;75%) — Solid Red</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-swatch emergency" aria-hidden="true"></span>
-              <span>Emergency Help Point Coverage (750m Dashed Blue Ring)</span>
-            </div>
+          <div id="onboardNotice" class="onboard-callout" style="display:none;"></div>
+
+          <div class="layer-toggles" id="infraLayerToggles" role="group" aria-label="Infrastructure layer toggles">
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="h3_grid" checked /> H3 6-Zone Grid</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="police" checked /> Police</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="hospitals" checked /> Hospitals</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="fire_stations" /> Fire</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="transit_stops" /> Transit</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="airports_ports" checked /> Airports / Ports / Hubs</label>
+          </div>
+
+          <div id="safetyMap" class="map-container" aria-label="All-India Environmental Safety Risk Index H3 map"></div>
+
+          <div class="map-legend" role="region" aria-label="Six-Zone Environmental Safety Risk Index legend">
+            <div class="legend-item"><span class="legend-swatch zone-safe" aria-hidden="true"></span><span>Safe (0.00–0.17)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-low" aria-hidden="true"></span><span>Low (0.17–0.34)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-moderate" aria-hidden="true"></span><span>Moderate (0.34–0.51)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-elevated" aria-hidden="true"></span><span>Elevated (0.51–0.68)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-high" aria-hidden="true"></span><span>High (0.68–0.85)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-critical" aria-hidden="true"></span><span>Critical (0.85–1.00)</span></div>
+          </div>
+
+          <div class="attribution-bar" id="envAttributions">
+            <span>Map &amp; infrastructure data &copy; OpenStreetMap contributors (ODbL) &bull; WorldPop (CC BY 4.0)</span>
+            <span>Weather data by Open-Meteo.com</span>
           </div>
         </div>
 

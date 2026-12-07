@@ -187,6 +187,14 @@ html[data-theme="dark"] {
   --btn-primary-end: #0e7490;
   --btn-danger-start: #991b1b;
   --btn-danger-end: #b91c1c;
+
+  /* Six-Zone Environmental Safety Risk Index Palette */
+  --zone-safe: #16A34A;
+  --zone-low: #84CC16;
+  --zone-moderate: #EAB308;
+  --zone-elevated: #F97316;
+  --zone-high: #EF4444;
+  --zone-critical: #991B1B;
 }
 
 * {
@@ -1008,6 +1016,130 @@ button.danger:hover,
   background: var(--blue-soft);
   border: 2px solid var(--blue);
   border-radius: 50%;
+}
+
+.legend-swatch.zone-safe { background: var(--zone-safe); border: 1px solid var(--line-strong); }
+.legend-swatch.zone-low { background: var(--zone-low); border: 1px solid var(--line-strong); }
+.legend-swatch.zone-moderate { background: var(--zone-moderate); border: 1px solid var(--line-strong); }
+.legend-swatch.zone-elevated { background: var(--zone-elevated); border: 1px solid var(--line-strong); }
+.legend-swatch.zone-high { background: var(--zone-high); border: 1px solid var(--line-strong); }
+.legend-swatch.zone-critical { background: var(--zone-critical); border: 1px solid var(--line-strong); }
+
+/* All-India Topbar Selector & Environmental Layer Controls */
+.india-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 8px;
+}
+
+.india-switcher select {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  border-radius: 7px;
+  width: auto;
+  max-width: 170px;
+}
+
+.india-switcher-arrow {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.layer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+.layer-toggle-chip {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.layer-toggle-chip input[type="checkbox"] {
+  width: 16px;
+  min-height: 16px;
+  accent-color: var(--accent);
+}
+
+.source-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+.source-badge.observed {
+  background: var(--green-soft);
+  border-color: var(--green-border);
+  color: var(--green);
+}
+
+.source-badge.modelled {
+  background: var(--blue-soft);
+  border-color: var(--accent-border);
+  color: var(--blue);
+}
+
+.source-badge.unobserved {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+
+.attribution-bar {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.onboard-callout {
+  padding: 14px 16px;
+  border: 1px dashed var(--accent-border);
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  margin-bottom: 14px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.onboard-callout code {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.78rem;
+  overflow-x: auto;
 }
 
 .legend-color {
