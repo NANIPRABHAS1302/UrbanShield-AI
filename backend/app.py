@@ -21,6 +21,11 @@ from .checkin_system import SafetyCommandCenter
 from .core.config import settings
 from .core.providers import get_provider_status
 from .core.india_service import IndiaPlaceService
+from .services import (
+    ArchitectureTelemetryService,
+    FleetRouterService,
+    GuardianCircleService,
+)
 
 # Structured Logging Setup
 logging.basicConfig(
@@ -32,6 +37,7 @@ logger = logging.getLogger("urbanshield")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
+ASSETS_DIR = PROJECT_ROOT / "assets"
 
 ALLOWED_CORS_ORIGINS = list(settings.cors_origins)
 ALLOW_CREDENTIALS = settings.allow_credentials
@@ -68,6 +74,19 @@ profile_mgr = ProfileManager(engine.store)
 guardian_mgr = GuardianManager(engine.store)
 command_center = SafetyCommandCenter(engine.store)
 india_service = IndiaPlaceService()
+circle_service = GuardianCircleService(engine.store)
+fleet_router = FleetRouterService(
+    store=engine.store,
+    graph_analyzer=engine.gnn,
+    time_analyzer=engine.time_analyzer,
+    weather_service=india_service.weather_service,
+)
+architecture_telemetry = ArchitectureTelemetryService(
+    engine=engine,
+    india_service=india_service,
+    circle_service=circle_service,
+    assets_dir=ASSETS_DIR,
+)
 
 
 class RouteAnalysisRequest(BaseModel):
@@ -137,6 +156,47 @@ class GuardianRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     relationship: str = Field(default="Other", max_length=64)
     phone: str = Field(..., min_length=7, max_length=32)
+
+
+class CircleMemberRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    relationship: str = Field(default="Family", max_length=64)
+    phone: str = Field(..., min_length=7, max_length=32)
+    consent_granted: bool = False
+    share_ttl: Literal["1h", "4h", "8h"] = "4h"
+
+
+class CirclePingRequest(BaseModel):
+    member_id: str = Field(..., min_length=1, max_length=64)
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
+    share_ttl: Optional[Literal["1h", "4h", "8h"]] = None
+    accuracy_m: Optional[float] = Field(default=None, ge=0.0, le=50000.0)
+
+
+class CoordinatePoint(BaseModel):
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
+
+
+class DeviationCheckRequest(BaseModel):
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
+    route_points: list[CoordinatePoint] = Field(..., min_length=1, max_length=500)
+    threshold_m: float = Field(default=300.0, gt=0.0, le=50000.0)
+    geofence_center: Optional[CoordinatePoint] = None
+    geofence_radius_m: Optional[float] = Field(default=None, gt=0.0, le=100000.0)
+    member_id: Optional[str] = Field(default=None, max_length=64)
+
+
+class FleetRouteRequest(BaseModel):
+    start_zone: str = Field(default="central_station", min_length=1, max_length=64)
+    end_zone: str = Field(default="tech_park", min_length=1, max_length=64)
+    vehicle_profile: Literal[
+        "commuter", "ambulance", "school_bus", "delivery_2w", "patrol"
+    ] = "commuter"
+    departure_time: Optional[datetime] = None
+    women_mode: bool = False
 
 
 @app.get("/api/health")
@@ -350,6 +410,80 @@ def system_providers() -> dict[str, object]:
     return get_provider_status()
 
 
+@app.get("/api/system/architecture")
+def system_architecture() -> dict[str, object]:
+    return architecture_telemetry.snapshot(app)
+
+
+# --- Guardian Circle & Consent Endpoints (v3) ---
+
+@app.get("/api/circle/members")
+def list_circle_members() -> dict[str, object]:
+    return circle_service.list_members()
+
+
+@app.post("/api/circle/members")
+def add_circle_member(payload: CircleMemberRequest) -> dict[str, object]:
+    try:
+        member = circle_service.add_member(payload.model_dump())
+        return {"member": member, "max_members": 5}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/circle/ping")
+def record_circle_ping(payload: CirclePingRequest) -> dict[str, object]:
+    try:
+        return circle_service.record_ping(
+            member_id=payload.member_id,
+            lat=payload.lat,
+            lng=payload.lng,
+            share_ttl=payload.share_ttl,
+            accuracy_m=payload.accuracy_m,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/circle/deviation-check")
+def check_circle_deviation(payload: DeviationCheckRequest) -> dict[str, object]:
+    try:
+        return circle_service.check_deviation(
+            lat=payload.lat,
+            lng=payload.lng,
+            route_points=[pt.model_dump() for pt in payload.route_points],
+            threshold_m=payload.threshold_m,
+            geofence_center=payload.geofence_center.model_dump()
+            if payload.geofence_center is not None
+            else None,
+            geofence_radius_m=payload.geofence_radius_m,
+            member_id=payload.member_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete("/api/circle/purge-expired")
+def purge_circle_expired() -> dict[str, object]:
+    return circle_service.purge_expired()
+
+
+# --- Probabilistic Fleet Routing Endpoint (v3) ---
+
+@app.post("/api/routes/fleet-analyze")
+def fleet_analyze_route(payload: FleetRouteRequest) -> dict[str, object]:
+    try:
+        return fleet_router.analyze_fleet_route(
+            start_zone=payload.start_zone,
+            end_zone=payload.end_zone,
+            vehicle_profile=payload.vehicle_profile,
+            departure_time=payload.departure_time,
+            women_mode=payload.women_mode,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/api/india/regions")
 def india_regions() -> dict[str, object]:
     return india_service.list_regions()
@@ -371,7 +505,9 @@ def india_place_grid(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
-# Static frontend is mounted last so /api routes continue to take precedence.
+# Static assets and frontend are mounted last so /api routes take precedence.
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
 
 

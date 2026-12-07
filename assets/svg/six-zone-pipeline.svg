@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="sixZoneTitle sixZoneDesc">
+  <title id="sixZoneTitle">Six-Zone Environmental Safety Risk Index Pipeline</title>
+  <desc id="sixZoneDesc">Pipeline showing six weighted physical and civic risk factors, time-dependent population density inversion between daytime and nighttime, and contiguous six-zone classification from Safe to Critical.</desc>
+  <defs>
+    <linearGradient id="bgSix" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#131e36"/>
+    </linearGradient>
+    <marker id="arrSix" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="660" rx="18" fill="url(#bgSix)"/>
+
+  <!-- Title -->
+  <text x="48" y="52" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">Six-Zone Environmental Safety Risk Index Pipeline</text>
+  <text x="48" y="76" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Contiguous [0.00, 1.00] physical &amp; civic risk scoring per Uber H3 Resolution-8 cell — explicit provenance, zero fabricated crime counts</text>
+
+  <!-- Column 1: 6 Input Factors -->
+  <rect x="44" y="102" width="356" height="390" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+  <text x="64" y="130" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">1. SIX WEIGHTED ENVIRONMENTAL FACTORS</text>
+
+  <rect x="64" y="146" width="316" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="78" y="167" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Emergency Proximity (24%)</text>
+  <text x="78" y="184" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Police · Hospital · Fire distance (OSM observed)</text>
+
+  <rect x="64" y="202" width="316" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="78" y="223" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Street Lighting (22%)</text>
+  <text x="78" y="240" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Observed where mapped · Unobserved / low conf elsewhere</text>
+
+  <rect x="64" y="258" width="316" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.7"/>
+  <text x="78" y="279" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Time-Dependent Population Density (16%)</text>
+  <text x="78" y="296" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">WorldPop 1km raster (CC BY 4.0) · Day/Night inversion</text>
+
+  <rect x="64" y="314" width="316" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="78" y="335" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Transit Stop Access (14%)</text>
+  <text x="78" y="352" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Metro, bus &amp; rail node density per H3 cell (OSM)</text>
+
+  <rect x="64" y="370" width="316" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="78" y="391" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Road Environment Mix (14%)</text>
+  <text x="78" y="408" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Primary/arterial vs service/isolated highway tags</text>
+
+  <rect x="64" y="426" width="316" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="78" y="447" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Weather Conditions (10%)</text>
+  <text x="78" y="464" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Open-Meteo precipitation &amp; visibility (30m TTL cache)</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <line x1="400" y1="282" x2="438" y2="282" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrSix)"/>
+
+  <!-- Column 2: Time-Dependent Density Inversion & Normalization -->
+  <rect x="444" y="102" width="336" height="390" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+  <text x="464" y="130" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">2. TIME-OF-DAY DENSITY INVERSION</text>
+
+  <!-- Daytime Card -->
+  <rect x="464" y="150" width="296" height="106" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.55"/>
+  <text x="480" y="174" fill="#fde68a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Daytime / Peak Commute (07:00–19:00)</text>
+  <text x="480" y="196" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">High density → Crowd &amp; traffic bottleneck risk</text>
+  <text x="480" y="214" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Low density → Calm daytime visibility</text>
+  <rect x="480" y="226" width="264" height="18" rx="6" fill="#0f172a"/>
+  <rect x="480" y="226" width="175" height="18" rx="6" fill="#eab308"/>
+  <text x="488" y="239" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">Congestion / Bottleneck Weighting</text>
+
+  <!-- Nighttime Card -->
+  <rect x="464" y="272" width="296" height="106" rx="10" fill="#1e293b" stroke="#f97316" stroke-opacity="0.65"/>
+  <text x="480" y="296" fill="#fdba74" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Nighttime / Late Hours (20:00–05:00)</text>
+  <text x="480" y="318" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Low density → Elevated isolation risk</text>
+  <text x="480" y="336" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Moderate/Active hubs → Passive street surveillance</text>
+  <rect x="480" y="348" width="264" height="18" rx="6" fill="#0f172a"/>
+  <rect x="480" y="348" width="224" height="18" rx="6" fill="#ef4444"/>
+  <text x="488" y="361" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">Isolation Risk Amplification</text>
+
+  <!-- Confidence & Provenance Box -->
+  <rect x="464" y="394" width="296" height="80" rx="10" fill="#172554" stroke="#60a5fa" stroke-opacity="0.5"/>
+  <text x="480" y="418" fill="#bfdbfe" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Confidence &amp; Provenance Tagging</text>
+  <text x="480" y="438" fill="#dbeafe" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Each factor emits source + confidence:</text>
+  <text x="480" y="456" fill="#93c5fd" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">observed (0.90) · modelled (0.68) · unobserved (0.38)</text>
+
+  <!-- Arrows Col 2 -> Col 3 -->
+  <line x1="780" y1="282" x2="818" y2="282" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrSix)"/>
+
+  <!-- Column 3: Contiguous 6-Zone Classification -->
+  <rect x="824" y="102" width="332" height="390" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+  <text x="844" y="130" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">3. CONTIGUOUS 6-ZONE BANDS</text>
+
+  <rect x="844" y="148" width="292" height="46" rx="8" fill="#14532d" stroke="#16a34a" stroke-width="1.5"/>
+  <rect x="854" y="159" width="24" height="24" rx="5" fill="#16a34a"/>
+  <text x="890" y="170" fill="#f0fdf4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">SAFE</text>
+  <text x="1038" y="170" fill="#bbf7d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.00, 0.17)</text>
+  <text x="890" y="185" fill="#dcfce7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Favourable indicators · Legacy: LOW</text>
+
+  <rect x="844" y="202" width="292" height="46" rx="8" fill="#365314" stroke="#84cc16" stroke-width="1.5"/>
+  <rect x="854" y="213" width="24" height="24" rx="5" fill="#84cc16"/>
+  <text x="890" y="224" fill="#f7fee7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">LOW</text>
+  <text x="1038" y="224" fill="#d9f99d" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.17, 0.34)</text>
+  <text x="890" y="239" fill="#ecfccb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Standard urban awareness · Legacy: LOW</text>
+
+  <rect x="844" y="256" width="292" height="46" rx="8" fill="#713f12" stroke="#eab308" stroke-width="1.5"/>
+  <rect x="854" y="267" width="24" height="24" rx="5" fill="#eab308"/>
+  <text x="890" y="278" fill="#fefce8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">MODERATE</text>
+  <text x="1038" y="278" fill="#fef08a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.34, 0.51)</text>
+  <text x="890" y="293" fill="#fef9c3" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Prefer lit arterials · Legacy: MODERATE</text>
+
+  <rect x="844" y="310" width="292" height="46" rx="8" fill="#7c2d12" stroke="#f97316" stroke-width="1.5"/>
+  <rect x="854" y="321" width="24" height="24" rx="5" fill="#f97316"/>
+  <text x="890" y="332" fill="#fff7ed" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">ELEVATED</text>
+  <text x="1038" y="332" fill="#fed7aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.51, 0.68)</text>
+  <text x="890" y="347" fill="#ffedd5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Stay near transit &amp; share trip · HIGH</text>
+
+  <rect x="844" y="364" width="292" height="46" rx="8" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="854" y="375" width="24" height="24" rx="5" fill="#ef4444"/>
+  <text x="890" y="386" fill="#fef2f2" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">HIGH</text>
+  <text x="1038" y="386" fill="#fecaca" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.68, 0.85)</text>
+  <text x="890" y="401" fill="#fee2e2" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Alternate corridor recommended · HIGH</text>
+
+  <rect x="844" y="418" width="292" height="46" rx="8" fill="#450a0a" stroke="#991b1b" stroke-width="2"/>
+  <rect x="854" y="429" width="24" height="24" rx="5" fill="#991b1b"/>
+  <text x="890" y="440" fill="#fef2f2" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">CRITICAL</text>
+  <text x="1038" y="440" fill="#fca5a5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">[0.85, 1.00]</text>
+  <text x="890" y="455" fill="#fecaca" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Avoid isolated stretch · SOS ready</text>
+
+  <!-- Bottom Attribution & Output Banner -->
+  <rect x="44" y="514" width="1112" height="106" rx="14" fill="#0f172a" stroke="#0f766e" stroke-width="1.4"/>
+  <text x="64" y="542" fill="#2dd4bf" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">OUTPUT CONTRACT · GET /api/india/places/{slug}/grid?hour=0..23</text>
+  <text x="64" y="566" fill="#e2e8f0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Emits GeoJSON FeatureCollection with H3 Resolution-8 closed polygons ([lng, lat]), 6-zone codes, legacy 4-band risk_level, and per-factor source/confidence metadata.</text>
+  <text x="64" y="592" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Attributions: Map &amp; infrastructure © OpenStreetMap contributors (ODbL) via Geofabrik · Population: WorldPop (CC BY 4.0) · Weather data by Open-Meteo.com</text>
+</svg>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="sysArchTitle sysArchDesc">
+  <title id="sysArchTitle">UrbanShield-National Multi-Layer System Architecture</title>
+  <desc id="sysArchDesc">Four-layer architecture connecting Client and Leaflet Geospatial UI, FastAPI Gateway and Provider Registry, All-India H3 Risk plus Guardian Circle and Fleet Routing services, and Open Datasets plus JSON persistence.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="layerCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="layerBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="layerEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="layerAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="760" rx="18" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" font-weight="800">UrbanShield-National — System Architecture</text>
+  <text x="48" y="80" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">All-India Environmental Safety Risk Index (H3 Res-8) · Probabilistic Fleet Routing · Consent-Gated Guardian Circle</text>
+  <rect x="955" y="34" width="197" height="32" rx="16" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+  <circle cx="975" cy="50" r="5" fill="#34d399"/>
+  <text x="988" y="55" fill="#d1fae5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">ZERO-FABRICATION OPEN DATA</text>
+
+  <!-- Layer 1: Client & Leaflet UI -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="106" width="1112" height="122" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="44" y="106" width="1112" height="30" rx="14" fill="url(#layerCyan)"/>
+    <rect x="44" y="122" width="1112" height="14" fill="url(#layerCyan)"/>
+    <text x="64" y="126" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">LAYER 1 · CLIENT &amp; LEAFLET GEOSPATIAL UI (WCAG AA LIGHT / DARK)</text>
+    <text x="1032" y="126" fill="#cffafe" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">HTML5 / JS / Leaflet 1.9</text>
+
+    <rect x="64" y="150" width="248" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="80" y="173" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">All-India Switcher &amp; H3 Map</text>
+    <text x="80" y="192" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">28 States + 8 UTs · 6-Zone Polygons</text>
+    <text x="80" y="206" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">dashboard.html · 00:00–23:00 Slider</text>
+
+    <rect x="334" y="150" width="248" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="350" y="173" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Route &amp; Fleet Analysis UI</text>
+    <text x="350" y="192" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Polyline Maps · P50 / P90 ETA Matrix</text>
+    <text x="350" y="206" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">route_analysis.html · women_mode.html</text>
+
+    <rect x="604" y="150" width="248" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="620" y="173" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Guardian Circle &amp; SOS Hub</text>
+    <text x="620" y="192" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Opt-in Consent · TTL Pings · Deviation</text>
+    <text x="620" y="206" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">guardian_dashboard.html · sos.html</text>
+
+    <rect x="874" y="150" width="262" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="890" y="173" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Live Architecture Telemetry</text>
+    <text x="890" y="192" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Interactive SVG · Live Provider Badges</text>
+    <text x="890" y="206" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">live_architecture.html · Opt-in GPS</text>
+  </g>
+
+  <!-- Connector Arrows L1 -> L2 -->
+  <line x1="250" y1="228" x2="250" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="600" y1="228" x2="600" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="950" y1="228" x2="950" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Layer 2: FastAPI Gateway & Provider Registry -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="268" width="1112" height="114" rx="14" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.5"/>
+    <rect x="44" y="268" width="1112" height="30" rx="14" fill="url(#layerBlue)"/>
+    <rect x="44" y="284" width="1112" height="14" fill="url(#layerBlue)"/>
+    <text x="64" y="288" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">LAYER 2 · FASTAPI GATEWAY &amp; ZERO-SECRET PROVIDER REGISTRY</text>
+    <text x="1028" y="288" fill="#dbeafe" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Python 3.12 / Uvicorn</text>
+
+    <rect x="64" y="312" width="340" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="80" y="334" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">REST API &amp; Pydantic v2 Validation</text>
+    <text x="80" y="354" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">CORS-Hardened · /api/india/* · /api/circle/* · /api/routes/*</text>
+
+    <rect x="428" y="312" width="344" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="444" y="334" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Provider Capability Registry</text>
+    <text x="444" y="354" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">live_api | open_fallback | dry_run · Zero Secret Exposure</text>
+
+    <rect x="796" y="312" width="340" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="812" y="334" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Architecture Telemetry &amp; Health</text>
+    <text x="812" y="354" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">GET /api/health · GET /api/system/architecture · /assets</text>
+  </g>
+
+  <!-- Connector Arrows L2 -> L3 -->
+  <line x1="250" y1="382" x2="250" y2="416" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="600" y1="382" x2="600" y2="416" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="950" y1="382" x2="950" y2="416" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Layer 3: Domain Intelligence & Services -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="422" width="1112" height="138" rx="14" fill="#0f172a" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="44" y="422" width="1112" height="30" rx="14" fill="url(#layerEmerald)"/>
+    <rect x="44" y="438" width="1112" height="14" fill="url(#layerEmerald)"/>
+    <text x="64" y="442" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">LAYER 3 · SPATIAL RISK ENGINE &amp; v3 MOBILITY SERVICES</text>
+    <text x="992" y="442" fill="#d1fae5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Uber H3 · NetworkX · Services</text>
+
+    <rect x="64" y="466" width="340" height="80" rx="10" fill="#1e293b" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="80" y="489" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">All-India H3 Res-8 &amp; 6-Zone Index</text>
+    <text x="80" y="508" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Bengaluru · Hyderabad · Anantapur · Kochi</text>
+    <text x="80" y="524" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Safe→Critical [0.00–1.00] · Observed/Unobserved</text>
+    <text x="80" y="538" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">backend/core/india_service.py · risk_classifier.py</text>
+
+    <rect x="428" y="466" width="344" height="80" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="444" y="489" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Probabilistic Fleet Router</text>
+    <text x="444" y="508" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">5 Profiles: Commuter · Ambulance · School Bus</text>
+    <text x="444" y="524" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Delivery 2W · Patrol · P50 / P90 ETA Bands</text>
+    <text x="444" y="538" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">backend/services/fleet_router.py · NetworkX</text>
+
+    <rect x="796" y="466" width="340" height="80" rx="10" fill="#1e293b" stroke="#c084fc" stroke-opacity="0.45"/>
+    <text x="812" y="489" fill="#c084fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Guardian Circle &amp; Safety Engine</text>
+    <text x="812" y="508" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">5-Member Opt-In Circle · 1h / 4h / 8h TTL</text>
+    <text x="812" y="524" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Auto-Purge · Haversine Deviation &amp; Geofence</text>
+    <text x="812" y="538" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">backend/services/guardian_circle.py · sos_system.py</text>
+  </g>
+
+  <!-- Connector Arrows L3 -> L4 -->
+  <line x1="250" y1="560" x2="250" y2="594" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="600" y1="560" x2="600" y2="594" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="950" y1="560" x2="950" y2="594" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Layer 4: Open Datasets & Persistence -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="600" width="1112" height="122" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1.5"/>
+    <rect x="44" y="600" width="1112" height="30" rx="14" fill="url(#layerAmber)"/>
+    <rect x="44" y="616" width="1112" height="14" fill="url(#layerAmber)"/>
+    <text x="64" y="620" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">LAYER 4 · OPEN GEOSPATIAL DATASETS &amp; ATOMIC PERSISTENCE</text>
+    <text x="1002" y="620" fill="#fef3c7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">ODbL · CC BY 4.0 · TTL Cache</text>
+
+    <rect x="64" y="644" width="248" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="80" y="667" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">OpenStreetMap (Geofabrik)</text>
+    <text x="80" y="685" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Police, Hospitals, Fire, Transit, Roads</text>
+    <text x="80" y="699" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Licence: ODbL v1.0 · Offline ETL</text>
+
+    <rect x="334" y="644" width="248" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="350" y="667" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">WorldPop India 1km Raster</text>
+    <text x="350" y="685" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Cell-Level Population Density</text>
+    <text x="350" y="699" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Licence: CC BY 4.0 · Modelled Factor</text>
+
+    <rect x="604" y="644" width="248" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="620" y="667" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Open-Meteo Weather Cache</text>
+    <text x="620" y="685" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">30-Min TTL Local JSON Cache</text>
+    <text x="620" y="699" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Weather data by Open-Meteo.com</text>
+
+    <rect x="874" y="644" width="262" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="890" y="667" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Atomic JSON Data Store</text>
+    <text x="890" y="685" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Processed H3 Grids · Incidents · Circle</text>
+    <text x="890" y="699" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">data/processed/places/*.json</text>
+  </g>
+</svg>

@@ -1550,6 +1550,139 @@ button.danger:hover,
 .border-red { border-left: 4px solid var(--red); }
 .border-accent { border-left: 4px solid var(--accent); }
 
+/* Live Architecture & Probabilistic Fleet Tables (Token-Driven Only) */
+.arch-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arch-tab {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.arch-tab:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+}
+
+.arch-tab.active {
+  background: var(--accent);
+  color: var(--on-primary);
+  border-color: var(--accent);
+}
+
+.arch-svg-stage {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.arch-svg-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  border: 1px solid var(--line);
+}
+
+.mode-live {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: var(--green-border);
+}
+
+.mode-fallback {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: var(--line-strong);
+}
+
+.mode-dry {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.arch-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-metric-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.arch-table-wrap {
+  overflow-x: auto;
+}
+
+.fleet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.fleet-table th,
+.fleet-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fleet-table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  background: var(--surface-subtle);
+}
+
+.fleet-row-active {
+  background: var(--accent-glow);
+}
+
+.metric-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Watermark-free dark-mode styling for OpenStreetMap raster tiles */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.90) contrast(0.92) saturate(0.85);
+}
+
 /* Responsive Overrides */
 @media (max-width: 1024px) {
   .widget-grid {

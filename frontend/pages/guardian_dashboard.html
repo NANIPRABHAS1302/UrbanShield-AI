@@ -41,6 +41,7 @@
         <a href="mobility_services.html">Mobility</a>
         <a href="emergency_hub.html">Emergency</a>
         <a href="safety_trends.html">Trends</a>
+        <a href="live_architecture.html">Architecture</a>
       </nav>
 
       <div class="header-actions">
@@ -125,6 +126,29 @@
         </div>
 
         <div class="grid">
+          <section class="surface" id="guardianCirclePanel">
+            <div class="split-actions" style="margin-bottom: 10px;">
+              <div>
+                <h2>Guardian Sharing Circle (Opt-In TTL)</h2>
+                <p style="color:var(--muted); font-size:0.84rem;">Up to 5 consented members · automatic ping purge (1h / 4h / 8h) · Haversine deviation check.</p>
+              </div>
+              <div class="guardians-counter-wrap">
+                <span class="guardians-counter-label">Circle Cap</span>
+                <span class="guardians-counter" id="circleMemberCount">0/5</span>
+              </div>
+            </div>
+
+            <div class="list" id="circleMembersList" style="margin-bottom: 14px;">
+              <p class="empty">Loading Guardian Circle members...</p>
+            </div>
+
+            <div class="actions" style="margin-bottom: 14px;">
+              <button type="button" class="secondary compact" id="btnRunHaversineCheck">Run Haversine Deviation Check</button>
+              <button type="button" class="secondary compact" id="btnPurgeExpiredPings">Purge Expired Pings</button>
+            </div>
+            <div id="circleDeviationResult" style="font-size:0.84rem;color:var(--muted);"></div>
+          </section>
+
           <section class="surface">
             <h2>Emergency Contacts Register</h2>
             <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">These contacts plus your personal guardians receive simulated SOS dispatches.</p>
@@ -278,8 +302,73 @@
         }
       });
 
+      async function loadGuardianCircle() {
+        const res = await fetch("/api/circle/members");
+        if (!res.ok) return;
+        const data = await res.json();
+        const counter = document.getElementById("circleMemberCount");
+        if (counter) counter.textContent = `${data.count}/${data.max_members}`;
+
+        const listEl = document.getElementById("circleMembersList");
+        if (!listEl) return;
+        if (!data.members || data.members.length === 0) {
+          listEl.innerHTML = `<div class="list-item border-accent"><div class="list-title"><span>No circle members enrolled yet</span><span class="mode-badge mode-fallback">Opt-In Ready</span></div><p style="font-size:0.82rem;color:var(--muted)">Use POST /api/circle/members with explicit consent_granted=true and share_ttl (1h, 4h, or 8h).</p></div>`;
+          return;
+        }
+        listEl.innerHTML = data.members
+          .map((m) => {
+            const pingText = m.latest_ping
+              ? `Active ping (${m.latest_ping.lat}, ${m.latest_ping.lng}) · expires ${m.latest_ping.expires_at}`
+              : "No active location ping (zero passive storage)";
+            return `
+              <div class="list-item border-green">
+                <div class="list-title">
+                  <span>${escapeHtml(m.name)} (${escapeHtml(m.relationship)})</span>
+                  <span class="mode-badge mode-live">TTL ${escapeHtml(m.share_ttl)}</span>
+                </div>
+                <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">${escapeHtml(m.phone)} · Consent verified · ${escapeHtml(pingText)}</p>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("btnRunHaversineCheck")?.addEventListener("click", async () => {
+        const res = await fetch("/api/circle/deviation-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lat: 12.999,
+            lng: 77.619,
+            route_points: routeCoordinates.map(([lat, lng]) => ({ lat, lng })),
+            threshold_m: 300,
+          }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const out = document.getElementById("circleDeviationResult");
+        if (out) {
+          out.innerHTML = `<div class="list-item ${data.alert_triggered ? "border-red" : "border-green"}" style="padding:10px 12px;">
+            <div class="list-title"><span>Haversine Distance: ${data.min_distance_to_route_m} m (Threshold: ${data.threshold_m} m)</span><span class="mode-badge ${data.alert_triggered ? "mode-dry" : "mode-live"}">${escapeHtml(data.severity)}</span></div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">${escapeHtml(data.recommended_action)}</p>
+          </div>`;
+        }
+      });
+
+      document.getElementById("btnPurgeExpiredPings")?.addEventListener("click", async () => {
+        const res = await fetch("/api/circle/purge-expired", { method: "DELETE" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const out = document.getElementById("circleDeviationResult");
+        if (out) {
+          out.innerHTML = `<p style="font-size:0.82rem;color:var(--green);">Purged ${data.purged_count} expired ping(s) · ${data.remaining_active} active remaining.</p>`;
+        }
+        loadGuardianCircle().catch(() => {});
+      });
+
       document.addEventListener("DOMContentLoaded", () => {
         setTimeout(initGuardianMap, 50);
+        loadGuardianCircle().catch(() => {});
       });
     </script>
   </body>

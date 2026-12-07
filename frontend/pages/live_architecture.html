@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UrbanShield AI — Live System Architecture</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">US</span>
+        <span>UrbanShield AI</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html">Overview</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="route_analysis.html">Routes</a>
+        <a href="women_mode.html">Women Mode</a>
+        <a href="incidents.html">Incidents</a>
+        <a href="sos.html">SOS</a>
+        <a href="guardian_dashboard.html">Guardian</a>
+        <a href="guardians.html">Contacts</a>
+        <a href="profile.html">Profile</a>
+        <a href="live_tracking.html">Live Track</a>
+        <a href="mobility_services.html">Mobility</a>
+        <a href="emergency_hub.html">Emergency</a>
+        <a href="safety_trends.html">Trends</a>
+        <a class="active" href="live_architecture.html">Architecture</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="sys-info">
+          <div class="sys-info-item" id="sysLocation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Manual / Select zone</span>
+          </div>
+          <div class="sys-info-item" id="sysTime">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span>00:00:00</span>
+          </div>
+        </div>
+        <button class="theme-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="page-head">
+        <div>
+          <h1>Live System Architecture &amp; Telemetry</h1>
+          <p>Real-time service layer health, provider mode registry, onboarded H3 coverage, and interactive SVG diagrams.</p>
+        </div>
+        <div class="actions" style="margin:0;">
+          <span class="status-pill" id="archHealthPill"><span class="status-dot"></span>Checking...</span>
+          <button class="secondary compact" type="button" id="btnRefreshArch">Refresh Telemetry</button>
+        </div>
+      </section>
+
+      <section class="grid four" id="archKpiGrid" style="margin-bottom: 24px;">
+        <div class="metric-card">
+          <div class="metric-label">System Health</div>
+          <div class="metric-value" id="kpiHealth">—</div>
+          <div class="metric-sub" id="kpiCheckedAt">Fetching telemetry...</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Onboarded H3 Coverage</div>
+          <div class="metric-value" id="kpiH3Cells">—</div>
+          <div class="metric-sub" id="kpiPlacesCount">Loading places...</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Active Backend Services</div>
+          <div class="metric-value" id="kpiServices">—</div>
+          <div class="metric-sub">All modules live-checked</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Registered API Routes</div>
+          <div class="metric-value" id="kpiEndpoints">—</div>
+          <div class="metric-sub">FastAPI Gateway endpoints</div>
+        </div>
+      </section>
+
+      <section class="surface" style="margin-bottom: 24px;">
+        <div class="split-actions" style="margin-bottom: 14px;">
+          <div>
+            <h2>Interactive Architecture Diagrams</h2>
+            <p style="font-size:0.85rem;color:var(--muted);">Switch between system topology, the 6-zone Environmental Safety Risk Index pipeline, and the Guardian Circle / Fleet Routing flow.</p>
+          </div>
+          <div class="arch-tabs" role="tablist" aria-label="Architecture SVG views">
+            <button type="button" class="arch-tab active" data-svg-src="/assets/svg/system-architecture.svg" data-svg-title="Multi-Layer System Architecture">System Topology</button>
+            <button type="button" class="arch-tab" data-svg-src="/assets/svg/six-zone-pipeline.svg" data-svg-title="Six-Zone Environmental Risk Pipeline">6-Zone Pipeline</button>
+            <button type="button" class="arch-tab" data-svg-src="/assets/svg/fleet-guardian-flow.svg" data-svg-title="Guardian Circle & Fleet Routing Flow">Guardian &amp; Fleet Flow</button>
+          </div>
+        </div>
+
+        <div class="arch-svg-stage" id="archSvgStage">
+          <img
+            id="archSvgViewer"
+            src="/assets/svg/system-architecture.svg"
+            alt="UrbanShield-National Multi-Layer System Architecture"
+            class="arch-svg-img"
+          />
+        </div>
+      </section>
+
+      <section class="grid two" style="margin-bottom: 24px;">
+        <div class="surface">
+          <h2>Live Layer Health Status</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Status badges populated dynamically from <code>GET /api/system/architecture</code>.</p>
+          <div class="list" id="archLayersList">
+            <p class="empty">Loading live architecture layers...</p>
+          </div>
+        </div>
+
+        <div class="surface">
+          <h2>Zero-Secret Provider Registry</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Active capability modes (<code>live_api</code> | <code>open_fallback</code> | <code>dry_run</code>) without exposing keys.</p>
+          <div class="list" id="archProvidersList">
+            <p class="empty">Loading provider status...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid two">
+        <div class="surface">
+          <h2>Active Services &amp; Onboarded H3 Places</h2>
+          <div class="list" id="archServicesList" style="margin-bottom:16px;">
+            <p class="empty">Loading services...</p>
+          </div>
+          <h3 style="margin-bottom:10px;">Onboarded H3 Res-8 Cities</h3>
+          <div class="arch-table-wrap">
+            <table class="fleet-table" id="archPlacesTable">
+              <thead>
+                <tr>
+                  <th>City</th>
+                  <th>State</th>
+                  <th>H3 Cells</th>
+                  <th>Lighting Source</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface">
+          <h2>Registered FastAPI Endpoints</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Live route table introspected from the active FastAPI instance.</p>
+          <div class="list" id="archEndpointsList" style="max-height:420px;overflow-y:auto;">
+            <p class="empty">Loading endpoints...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; 2026 UrbanShield-National. Map &amp; infrastructure &copy; OpenStreetMap contributors (ODbL) · WorldPop (CC BY 4.0) · Weather data by Open-Meteo.com.</p>
+    </footer>
+
+    <script src="../script.js"></script>
+    <script>
+      function modeBadgeClass(mode) {
+        if (mode === "live_api" || mode === "operational" || mode === "healthy") return "mode-badge mode-live";
+        if (mode === "open_fallback") return "mode-badge mode-fallback";
+        return "mode-badge mode-dry";
+      }
+
+      async function loadArchitectureTelemetry() {
+        const res = await fetch("/api/system/architecture");
+        if (!res.ok) throw new Error("Failed to load architecture telemetry");
+        const data = await res.json();
+
+        const healthPill = document.getElementById("archHealthPill");
+        if (healthPill) {
+          healthPill.innerHTML = `<span class="status-dot"></span>${escapeHtml(String(data.status || "healthy").toUpperCase())} · v${escapeHtml(data.version || "2.0")}`;
+        }
+
+        document.getElementById("kpiHealth").textContent = String(data.status || "healthy").toUpperCase();
+        document.getElementById("kpiCheckedAt").textContent = `Checked: ${data.checked_at}`;
+        document.getElementById("kpiH3Cells").textContent = Number(data.spatial_coverage?.total_h3_cells || 0).toLocaleString();
+        document.getElementById("kpiPlacesCount").textContent = `${data.spatial_coverage?.onboarded_places_count || 0} cities · ${data.spatial_coverage?.regions?.total || 36} regions indexed`;
+        document.getElementById("kpiServices").textContent = String((data.active_services || []).length);
+        document.getElementById("kpiEndpoints").textContent = String(data.registered_endpoints_count || 0);
+
+        const layersEl = document.getElementById("archLayersList");
+        layersEl.innerHTML = (data.layers || [])
+          .map((layer) => {
+            const metricTags = Object.entries(layer.metrics || {})
+              .map(([k, v]) => `<span class="arch-metric-chip">${escapeHtml(k.replaceAll("_", " "))}: <strong>${escapeHtml(v)}</strong></span>`)
+              .join("");
+            return `
+              <div class="list-item border-accent">
+                <div class="list-title">
+                  <span>${escapeHtml(layer.name)}</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="${modeBadgeClass(layer.status)}">${escapeHtml(layer.status)}</span>
+                    <span class="${modeBadgeClass(layer.mode)}">${escapeHtml(layer.mode)}</span>
+                  </div>
+                </div>
+                <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 8px;">${escapeHtml(layer.summary)}</p>
+                <div class="arch-metrics-row">${metricTags}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const providersEl = document.getElementById("archProvidersList");
+        providersEl.innerHTML = Object.entries(data.providers || {})
+          .map(([key, info]) => `
+            <div class="list-item border-green">
+              <div class="list-title">
+                <span>${escapeHtml(key.replaceAll("_", " ").toUpperCase())}</span>
+                <span class="${modeBadgeClass(info.mode)}">${escapeHtml(info.mode)}</span>
+              </div>
+              <p style="font-size:0.84rem;color:var(--ink);margin-top:4px;">${escapeHtml(info.provider || "")}</p>
+              ${info.attribution ? `<p style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${escapeHtml(info.attribution)}</p>` : ""}
+            </div>
+          `)
+          .join("");
+
+        const servicesEl = document.getElementById("archServicesList");
+        servicesEl.innerHTML = (data.active_services || [])
+          .map((svc) => `
+            <div class="list-item border-bus">
+              <div class="list-title">
+                <span>${escapeHtml(svc.name)}</span>
+                <span class="${modeBadgeClass(svc.status)}">${escapeHtml(svc.status)}</span>
+              </div>
+              <p style="font-size:0.82rem;color:var(--muted);margin-top:3px;">${escapeHtml(svc.detail)}</p>
+            </div>
+          `)
+          .join("");
+
+        const tbody = document.querySelector("#archPlacesTable tbody");
+        tbody.innerHTML = (data.spatial_coverage?.places || [])
+          .map((p) => `
+            <tr>
+              <td><strong>${escapeHtml(p.name)}</strong></td>
+              <td>${escapeHtml(p.state_iso)}</td>
+              <td>${Number(p.h3_cell_count || 0).toLocaleString()}</td>
+              <td><span class="arch-metric-chip">${escapeHtml(p.lighting_source)}</span></td>
+            </tr>
+          `)
+          .join("");
+
+        const endpointsEl = document.getElementById("archEndpointsList");
+        endpointsEl.innerHTML = (data.endpoints || [])
+          .map((ep) => `
+            <div class="list-item" style="padding:10px 12px;">
+              <div class="list-title">
+                <code>${escapeHtml(ep.path)}</code>
+                <span class="arch-metric-chip">${escapeHtml((ep.methods || []).join(", "))}</span>
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      document.querySelectorAll(".arch-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".arch-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const img = document.getElementById("archSvgViewer");
+          if (img) {
+            img.src = btn.dataset.svgSrc;
+            img.alt = btn.dataset.svgTitle || "Architecture Diagram";
+          }
+        });
+      });
+
+      document.getElementById("btnRefreshArch")?.addEventListener("click", () => {
+        loadArchitectureTelemetry().catch((err) => console.error(err));
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadArchitectureTelemetry().catch((err) => {
+          console.error(err);
+          const pill = document.getElementById("archHealthPill");
+          if (pill) pill.textContent = "Telemetry Error";
+        });
+      });
+    </script>
+  </body>
+</html>

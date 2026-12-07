@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="fgTitle fgDesc">
+  <title id="fgTitle">Guardian Circle TTL Flow and Probabilistic Fleet Routing</title>
+  <desc id="fgDesc">Flow diagram illustrating the 5-member consent-gated Guardian Circle with TTL location pings, auto-purge, and Haversine deviation detection alongside the 5-profile probabilistic P50 and P90 Fleet Router.</desc>
+  <defs>
+    <linearGradient id="bgFlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111b31"/>
+    </linearGradient>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrCyan2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bgFlow)"/>
+
+  <!-- Header -->
+  <text x="48" y="52" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">Guardian Circle TTL Pings &amp; Probabilistic Fleet Routing</text>
+  <text x="48" y="76" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Privacy-first 5-member consent circle with automatic ping expiry + NetworkX multi-profile P50 / P90 ETA engine</text>
+
+  <!-- TOP SWIMLANE: GUARDIAN CIRCLE -->
+  <rect x="44" y="102" width="1112" height="256" rx="14" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="66" y="130" fill="#c084fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">A. GUARDIAN CIRCLE &amp; CONSENT SERVICE (MAX 5 MEMBERS)</text>
+  <text x="898" y="130" fill="#d8b4fe" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">backend/services/guardian_circle.py</text>
+
+  <!-- Step 1 -->
+  <rect x="66" y="152" width="230" height="178" rx="12" fill="#1e293b" stroke="#a855f7" stroke-opacity="0.45"/>
+  <text x="82" y="178" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">1. Opt-In Enrollment</text>
+  <text x="82" y="198" fill="#c084fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">POST /api/circle/members</text>
+  <text x="82" y="222" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Explicit consent_granted=true</text>
+  <text x="82" y="242" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Hard 5-member cap enforced</text>
+  <text x="82" y="262" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Configurable TTL: 1h | 4h | 8h</text>
+  <text x="82" y="282" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Rejects unconsented requests (400)</text>
+  <text x="82" y="308" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Audit timestamp stored per member</text>
+
+  <line x1="296" y1="240" x2="334" y2="240" stroke="#c084fc" stroke-width="2.2" marker-end="url(#arrPurple)"/>
+
+  <!-- Step 2 -->
+  <rect x="342" y="152" width="236" height="178" rx="12" fill="#1e293b" stroke="#a855f7" stroke-opacity="0.45"/>
+  <text x="358" y="178" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">2. TTL Location Pings</text>
+  <text x="358" y="198" fill="#c084fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">POST /api/circle/ping</text>
+  <text x="358" y="222" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Verifies member consent state</text>
+  <text x="358" y="242" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Stamps expires_at = now + TTL</text>
+  <text x="358" y="262" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Auto-purges stale pings on write</text>
+  <text x="358" y="282" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Zero passive background tracking</text>
+  <text x="358" y="308" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Atomic write to guardian_circle.json</text>
+
+  <line x1="578" y1="240" x2="616" y2="240" stroke="#c084fc" stroke-width="2.2" marker-end="url(#arrPurple)"/>
+
+  <!-- Step 3 -->
+  <rect x="624" y="152" width="246" height="178" rx="12" fill="#1e293b" stroke="#f87171" stroke-opacity="0.55"/>
+  <text x="640" y="178" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">3. Haversine Deviation Check</text>
+  <text x="640" y="198" fill="#f87171" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">POST /api/circle/deviation-check</text>
+  <text x="640" y="222" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Point-to-segment distance (m)</text>
+  <text x="640" y="242" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Optional circular geofence radius</text>
+  <text x="640" y="262" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Severity: NONE | WARNING | CRITICAL</text>
+  <text x="640" y="282" fill="#fca5a5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Triggers guardian check-in &amp; SOS path</text>
+  <text x="640" y="308" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Great-circle R = 6,371,000 m</text>
+
+  <line x1="870" y1="240" x2="908" y2="240" stroke="#c084fc" stroke-width="2.2" marker-end="url(#arrPurple)"/>
+
+  <!-- Step 4 -->
+  <rect x="916" y="152" width="218" height="178" rx="12" fill="#1e293b" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="932" y="178" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">4. Expiry &amp; Purge</text>
+  <text x="932" y="198" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">DELETE /api/circle/purge-expired</text>
+  <text x="932" y="222" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Sweeps pings past expires_at</text>
+  <text x="932" y="242" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Auto-runs on GET /members</text>
+  <text x="932" y="262" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Returns purged &amp; active counts</text>
+  <text x="932" y="294" fill="#6ee7b7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Data minimization by design</text>
+
+  <!-- BOTTOM SWIMLANE: FLEET ROUTER -->
+  <rect x="44" y="382" width="1112" height="260" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="66" y="410" fill="#22d3ee" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">B. PROBABILISTIC ROUTING &amp; FLEET PROFILE ENGINE (P50 / P90 ETA)</text>
+  <text x="898" y="410" fill="#a5f3fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">POST /api/routes/fleet-analyze</text>
+
+  <!-- Fleet Profiles Card -->
+  <rect x="66" y="432" width="320" height="188" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="82" y="458" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">1. Five Vehicle Profiles</text>
+  <text x="82" y="482" fill="#38bdf8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">commuter</text>
+  <text x="172" y="482" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Balanced risk &amp; time (40 km/h)</text>
+  <text x="82" y="504" fill="#f87171" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">ambulance</text>
+  <text x="172" y="504" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Priority clearance (60 km/h)</text>
+  <text x="82" y="526" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">school_bus</text>
+  <text x="172" y="526" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Max safety &amp; lighting (30 km/h)</text>
+  <text x="82" y="548" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">delivery_2w</text>
+  <text x="172" y="548" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Agile 2W + rain penalty (38 km/h)</text>
+  <text x="82" y="570" fill="#c084fc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">patrol</text>
+  <text x="172" y="570" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Civic rapid response (50 km/h)</text>
+  <text x="82" y="602" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Adjusts NetworkX edge risk &amp; speed caps</text>
+
+  <line x1="386" y1="526" x2="424" y2="526" stroke="#22d3ee" stroke-width="2.2" marker-end="url(#arrCyan2)"/>
+
+  <!-- Variance Model Card -->
+  <rect x="432" y="432" width="328" height="188" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="448" y="458" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">2. Congestion, Time &amp; Weather Model</text>
+  <text x="448" y="484" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Edge congestion mean &amp; std deviation</text>
+  <text x="448" y="506" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Peak commute vs night speed multipliers</text>
+  <text x="448" y="528" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Cached Open-Meteo precipitation drag</text>
+  <text x="448" y="550" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Per-segment speed-limit advisories</text>
+  <rect x="448" y="568" width="296" height="36" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="462" y="591" fill="#38bdf8" font-family="Consolas, monospace" font-size="11">ETA_P90 = ETA_P50 + 1.2816 × σ_trip</text>
+
+  <line x1="760" y1="526" x2="798" y2="526" stroke="#22d3ee" stroke-width="2.2" marker-end="url(#arrCyan2)"/>
+
+  <!-- Output Card -->
+  <rect x="806" y="432" width="328" height="188" rx="12" fill="#1e293b" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="822" y="458" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">3. Probabilistic ETA &amp; Advisory Output</text>
+  <text x="822" y="484" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Guaranteed Invariant: eta_p90_min ≥ eta_p50_min</text>
+  <text x="822" y="508" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Median ETA (P50) &amp; 90th-percentile (P90)</text>
+  <text x="822" y="528" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Uncertainty band spread + variance drivers</text>
+  <text x="822" y="548" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• 6-Zone corridor risk + legacy 4-band level</text>
+  <text x="822" y="568" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">• Side-by-side 5-profile comparison matrix</text>
+  <text x="822" y="598" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Rendered live on route_analysis.html</text>
+</svg>

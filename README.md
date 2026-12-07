@@ -1,31 +1,60 @@
-# UrbanShield AI — All-India Environmental Safety Risk Index & Urban Mobility Platform (v2.0)
+# UrbanShield-National — All-India Environmental Safety Risk Index & Mobility Intelligence Platform
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](#)
 [![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688.svg)](#)
 [![H3 Spatial Index](https://img.shields.io/badge/Spatial-Uber%20H3%20Res%208-0f766e.svg)](#)
-[![Tests](https://img.shields.io/badge/Pytest-27%20Passed-16A34A.svg)](#)
+[![CI](https://img.shields.io/badge/CI-Pytest%20%2B%20Assets%20%2B%20Docker-16A34A.svg)](#)
 
-UrbanShield AI is a transparent, open-data civic mobility and environmental safety platform built on **FastAPI**, **Uber H3 (Resolution 8)**, **NetworkX**, and **Leaflet**. It evaluates physical and civic infrastructure risk across onboarded Indian cities using real OpenStreetMap, WorldPop, and Open-Meteo data — with explicit per-factor provenance (`observed` | `modelled` | `unobserved`) and zero fabricated crime statistics.
-
-> **Version Preservation**: The original hackathon prototype is preserved untouched on branch `main` and tagged **`v1.0-submission`** (as well as `v0.1.0`). All `v2.0` upgrades live on branch `upgrade/v2` while keeping legacy API routes and 4-band `risk_level` fields backward-compatible.
+UrbanShield-National (`UrbanShield AI`) is a transparent, open-data civic mobility and environmental safety platform built on **FastAPI**, **Uber H3 (Resolution 8)**, **NetworkX**, and **Leaflet**. It evaluates physical and civic infrastructure risk across onboarded Indian cities using real OpenStreetMap, WorldPop, and Open-Meteo data — with explicit per-factor provenance (`observed` | `modelled` | `unobserved`) and zero fabricated crime statistics.
 
 ---
 
-## Core Capabilities (`v2.0`)
+## System Architecture & Pipelines
 
-- **All-India Navigation Index (`28 States + 8 Union Territories`)**: Structured administrative index in `data/india_regions.json` with ISO 3166-2:IN codes, capitals, bounding boxes, Geofabrik extract mapping, coastal flags, and official Pan-India **ERSS `112`** emergency metadata. Regions without onboarded H3 grids display onboarding instructions rather than fabricated scores.
-- **Onboarded H3 Resolution 8 Cities (Real Open Data)**:
+### Multi-Layer Architecture
+![UrbanShield-National System Architecture](assets/svg/system-architecture.svg)
+
+### Six-Zone Environmental Safety Risk Index Pipeline
+![Six-Zone Environmental Safety Risk Index Pipeline](assets/svg/six-zone-pipeline.svg)
+
+### Guardian Circle TTL Flow & Probabilistic Fleet Routing
+![Guardian Circle and Probabilistic Fleet Routing Flow](assets/svg/fleet-guardian-flow.svg)
+
+---
+
+## Visual Results (Automated Playwright High-DPI Captures)
+
+Captured directly from the live FastAPI + Leaflet application via [`tools/capture_results.py`](tools/capture_results.py):
+
+### 1. Safety Operations Dashboard — Bengaluru H3 Res-8 Overlay (Dark Theme)
+![Bengaluru H3 6-Zone Overlay Dark Mode](assets/results/01_dashboard_dark.png)
+
+### 2. All-India Switcher — Hyderabad H3 Res-8 Overlay (Light Theme)
+![All-India Switcher Hyderabad Light Mode](assets/results/02_dashboard_light.png)
+
+### 3. Route Analysis & Probabilistic P50 / P90 Fleet Breakdown
+![Route Polyline Map and Probabilistic Fleet Breakdown](assets/results/03_route_analysis_fleet.png)
+
+### 4. Live System Architecture & Provider Health Telemetry
+![Live System Architecture Page](assets/results/04_live_architecture.png)
+
+### 5. Guardian Circle (Opt-In TTL), Haversine Deviation & SOS Control Hub
+![Guardian Circle and SOS Control Hub](assets/results/05_guardian_sos.png)
+
+---
+
+## Core Capabilities
+
+- **All-India Navigation Index (`28 States + 8 Union Territories`)**: Structured administrative index in `data/india_regions.json` with ISO 3166-2:IN codes, capitals, bounding boxes, Geofabrik extract mapping, coastal flags, and official Pan-India **ERSS `112`** emergency metadata. Regions without onboarded H3 grids display onboarding commands rather than fabricated scores.
+- **Onboarded H3 Resolution 8 Cities (Real Open Data — 1,397 Total H3 Cells)**:
   - **Bengaluru (`IN-KA`)** — 543 H3 Res-8 cells · 110 police · 200 hospitals · 15 fire · 250 transit · 100 airports/hubs (`lighting: observed_osm_partial`)
   - **Hyderabad (`IN-TG`)** — 435 H3 Res-8 cells · 62 police · 200 hospitals · 6 fire · 250 transit · 84 airports/hubs (`lighting: unobserved`)
   - **Anantapur (`IN-AP`)** — 128 H3 Res-8 cells · 2 police · 200 hospitals · 7 transit (`lighting: unobserved`)
   - **Kochi (`IN-KL`)** — 291 H3 Res-8 cells · 34 police · 200 hospitals · 6 fire · 250 transit · 68 ports/airports/hubs (`lighting: unobserved`)
 - **Six-Zone Environmental Safety Risk Index**: Contiguous `[0.00, 1.00]` index combining street lighting, uncapped emergency-facility proximity, transit stop access, OSM road-class mix, **time-dependent population density** (low density increases isolation risk at night; high density increases crowd/bottleneck risk during peak commute hours), and cached Open-Meteo weather. **Not a crime-prediction model and never fabricates per-area crime counts.**
-- **Interactive All-India Frontend**:
-  - Top-bar `State / UT → Selected Place` switcher that re-centers Leaflet and renders H3 GeoJSON polygons with toggleable **Police**, **Hospitals**, **Fire**, **Transit**, and **Airports/Ports/Hubs** layers plus an hourly slider (`00:00–23:00`).
-  - WCAG AA light/dark theme tokens (`prefers-color-scheme` default + `localStorage` persistence, zero FOUC) synchronized across all Leaflet maps.
-  - Opt-in **"Use my location"** GPS with accuracy radius display, manual dropdown/map-click fallback, and zero passive GPS storage.
-  - Live device clock + timezone, interactive route maps (`route_analysis.html`, `women_mode.html`), Command Center incident sync, and SOS dispatch notifying both emergency contacts and registered personal guardians.
-- **Zero-Secret Provider Registry (`GET /api/system/providers`)**: Reports active provider mode (`live_api` | `open_fallback` | `dry_run`) for Maps, OSM Geospatial, Open-Meteo Weather, AI Assistant, and SMS Dispatch without ever exposing environment secrets.
+- **Guardian Circle & Consent Service (`backend/services/guardian_circle.py`)**: Privacy-first 5-member sharing circle requiring explicit opt-in consent (`consent_granted=true`), configurable TTL (`1h`, `4h`, `8h`), automatic expiry/purge of expired location pings, and Haversine great-circle geofence / route-deviation alert checks.
+- **Probabilistic Routing & Fleet Profile Service (`backend/services/fleet_router.py`)**: Extends NetworkX safe-routing across 5 vehicle profiles (`commuter`, `ambulance`, `school_bus`, `delivery_2w`, `patrol`) adjusting edge weights, speed-limit advisories, and probabilistic ETAs (`eta_p50_min`, `eta_p90_min`, `uncertainty_band`) from congestion variance, time-of-day, and cached weather.
+- **Live System Architecture & Health Telemetry (`backend/services/architecture_telemetry.py` + `frontend/pages/live_architecture.html`)**: Introspects active provider modes (`live_api` | `open_fallback` | `dry_run`), onboarded H3 place and cell counts, active backend services, and registered FastAPI endpoints with interactive SVG architecture views.
 
 ---
 
@@ -48,7 +77,7 @@ Every factor returned by `GET /api/india/places/{slug}/grid` carries explicit `s
 
 ## Quick Start
 
-### 1. Local Runtime (Slim Dependencies)
+### 1. Local Runtime (Slim Production Dependencies)
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
@@ -57,16 +86,20 @@ pip install -r requirements.txt
 cp .env.example .env  # optional; defaults work out of the box
 uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
-Open **http://127.0.0.1:8000** (or **http://127.0.0.1:8000/docs** for OpenAPI/Swagger).
+Open **http://127.0.0.1:8000** (Live Architecture: **http://127.0.0.1:8000/pages/live_architecture.html**, OpenAPI: **http://127.0.0.1:8000/docs**).
 
-### 2. Run Automated Tests (`27` Tests)
+### 2. Run Automated Tests & Regenerate Result Screenshots
 ```bash
 pip install -r requirements-dev.txt
-pytest -v
+python -m pytest -v
+
+# Optional: refresh high-DPI screenshots under assets/results/
+playwright install chromium
+python tools/capture_results.py
 ```
 
 ### 3. Onboard Any New Indian Place (Offline ETL)
-Install offline geospatial ETL dependencies (`osmium`, `rasterio`) and download the relevant regional Geofabrik `.osm.pbf` + WorldPop India 1 km GeoTIFF into gitignored `data/raw/` (see `data/DATASETS.md` for exact URLs and SHA-256 checksums):
+Install offline geospatial ETL dependencies (`osmium`, `rasterio`) and download the relevant regional Geofabrik `.osm.pbf` + WorldPop India 1 km GeoTIFF into gitignored `data/raw/` (see [`data/DATASETS.md`](data/DATASETS.md) for exact URLs and SHA-256 checksums):
 
 ```bash
 pip install -r requirements-etl.txt
@@ -78,23 +111,28 @@ python tools/onboard_place.py \
   --pbf data/raw/southern-zone-latest.osm.pbf \
   --worldpop data/raw/ind_pd_2020_1km.tif
 ```
-Optional `--streetlights-file <path.kml|path.csv>` ingests municipal streetlight surveys when available. Output is written deterministically to `data/processed/places/<slug>.json` and picked up automatically by `/api/india/places`.
 
 ### 4. Slim Production Docker Image & HTTPS Deployment (Render)
 ```bash
-docker build -t urbanshield-ai:v2 .
-docker run -p 8000:8000 -e PORT=8000 urbanshield-ai:v2
+docker build -t urbanshield-national:latest .
+docker run -p 8000:8000 -e PORT=8000 urbanshield-national:latest
 ```
 `render.yaml` defines a zero-config Docker web service with `healthCheckPath: /api/health` and `URBANSHIELD_CORS_ORIGINS` so browser geolocation runs securely over HTTPS.
 
 ---
 
-## Live API Endpoints (26 Total)
+## Live API Endpoints (33 Total)
 
 | Group | Method | Endpoint | Purpose |
 | :--- | :--- | :--- | :--- |
 | **System** | `GET` | `/api/health` | Service health check |
 | **System** | `GET` | `/api/system/providers` | Active provider modes (`live_api` / `open_fallback` / `dry_run`), zero secrets |
+| **System** | `GET` | `/api/system/architecture` | Live layer status, H3 coverage, active services, and registered routes |
+| **Guardian Circle** | `GET`, `POST` | `/api/circle/members` | List or enroll up to 5 opt-in Guardian Circle members (`1h` / `4h` / `8h` TTL) |
+| **Guardian Circle** | `POST` | `/api/circle/ping` | Record TTL-bounded location ping with auto-purge of expired pings |
+| **Guardian Circle** | `POST` | `/api/circle/deviation-check` | Haversine corridor deviation & circular geofence breach check |
+| **Guardian Circle** | `DELETE` | `/api/circle/purge-expired` | Purge all expired location pings on demand |
+| **Fleet Routing** | `POST` | `/api/routes/fleet-analyze` | 5-profile NetworkX routing + speed advisories + P50 / P90 probabilistic ETA |
 | **All-India** | `GET` | `/api/india/regions` | All 28 States + 8 UTs with ERSS `112` & onboarded place counts |
 | **All-India** | `GET` | `/api/india/places` | Catalog of onboarded H3 Res-8 places |
 | **All-India** | `GET` | `/api/india/places/{slug}/grid?hour=0..23` | GeoJSON `FeatureCollection` (6-zone H3 cells + infrastructure layers + weather) |

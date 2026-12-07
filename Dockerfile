@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY backend /app/backend
 COPY frontend /app/frontend
+COPY assets/svg /app/assets/svg
 COPY data /app/data
 
 RUN mkdir -p /app/data/cache && chown -R appuser:appuser /app

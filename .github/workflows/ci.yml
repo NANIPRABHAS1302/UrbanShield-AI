@@ -29,6 +29,44 @@ jobs:
       - name: Run pytest verification suite
         run: python -m pytest -v
 
+  assets:
+    name: Asset Integrity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Verify SVG XML validity and PNG result artifacts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          svg_dir = Path("assets/svg")
+          svgs = sorted(svg_dir.glob("*.svg"))
+          assert len(svgs) >= 3, f"Expected >=3 SVG files in {svg_dir}, found {len(svgs)}"
+          for svg in svgs:
+              assert svg.stat().st_size > 0, f"Empty SVG file: {svg}"
+              root = ET.fromstring(svg.read_text(encoding="utf-8"))
+              assert root.tag.endswith("svg"), f"Invalid SVG root tag in {svg}: {root.tag}"
+              print(f"OK SVG: {svg} ({svg.stat().st_size:,} bytes)")
+
+          png_dir = Path("assets/results")
+          pngs = sorted(png_dir.glob("*.png"))
+          assert len(pngs) >= 5, f"Expected >=5 PNG files in {png_dir}, found {len(pngs)}"
+          for png in pngs:
+              size = png.stat().st_size
+              header = png.read_bytes()[:8]
+              assert size > 20_000, f"PNG too small ({size} bytes): {png}"
+              assert header == b"\x89PNG\r\n\x1a\n", f"Invalid PNG header in {png}"
+              print(f"OK PNG: {png} ({size:,} bytes)")
+          PY
+
   docker:
     name: Docker Image Build Check
     runs-on: ubuntu-latest

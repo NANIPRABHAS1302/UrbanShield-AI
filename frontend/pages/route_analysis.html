@@ -41,6 +41,7 @@
         <a href="mobility_services.html">Mobility</a>
         <a href="emergency_hub.html">Emergency</a>
         <a href="safety_trends.html">Trends</a>
+        <a href="live_architecture.html">Architecture</a>
       </nav>
 
       <div class="header-actions">
@@ -150,6 +151,68 @@
           </div>
         </section>
       </section>
+
+      <section class="surface" style="margin-top: 24px;" id="fleetRoutingSection">
+        <div class="split-actions" style="margin-bottom: 14px;">
+          <div>
+            <h2>Probabilistic Fleet Routing (P50 / P90 ETA)</h2>
+            <p style="font-size:0.85rem;color:var(--muted);">Vehicle-profile weighted NetworkX routing with speed-limit advisories and congestion/time/weather uncertainty bands.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label style="flex-direction:row;align-items:center;gap:8px;white-space:nowrap;">
+              <span>Vehicle Profile:</span>
+              <select id="fleetProfileSelect" style="width:auto;min-height:36px;padding:4px 12px;">
+                <option value="commuter">Urban Commuter</option>
+                <option value="ambulance">Emergency Ambulance</option>
+                <option value="school_bus">School Bus</option>
+                <option value="delivery_2w">Delivery Two-Wheeler</option>
+                <option value="patrol">Civic / Police Patrol</option>
+              </select>
+            </label>
+            <button type="button" class="secondary compact" id="btnRunFleetAnalysis">Compute P50 / P90</button>
+          </div>
+        </div>
+
+        <div class="grid four" id="fleetSummaryCards" style="margin-bottom: 16px;">
+          <div class="metric-card">
+            <div class="metric-label">Selected Profile</div>
+            <div class="metric-value" id="fleetCardProfile">—</div>
+            <div class="metric-sub" id="fleetCardAdvisory">Speed advisory: —</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Median ETA (P50)</div>
+            <div class="metric-value" id="fleetCardP50">—</div>
+            <div class="metric-sub">Expected travel time</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">90th Percentile (P90)</div>
+            <div class="metric-value" id="fleetCardP90">—</div>
+            <div class="metric-sub" id="fleetCardSpread">Uncertainty spread: —</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Corridor Risk Band</div>
+            <div class="metric-value" id="fleetCardRisk">—</div>
+            <div class="metric-sub" id="fleetCardWeather">Weather: —</div>
+          </div>
+        </div>
+
+        <div class="arch-table-wrap">
+          <table class="fleet-table" id="fleetComparisonTable">
+            <thead>
+              <tr>
+                <th>Vehicle Profile</th>
+                <th>Distance</th>
+                <th>ETA P50</th>
+                <th>ETA P90</th>
+                <th>Uncertainty (+Spread)</th>
+                <th>Speed Advisory</th>
+                <th>6-Zone Risk</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -158,5 +221,68 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="../script.js"></script>
+    <script>
+      async function runFleetAnalysis() {
+        const form = document.querySelector("[data-route-form]");
+        const startZone = form?.querySelector('[name="start_zone"]')?.value || "central_station";
+        const endZone = form?.querySelector('[name="end_zone"]')?.value || "tech_park";
+        if (startZone === endZone) return;
+        const womenMode = Boolean(form?.querySelector('[name="women_mode"]')?.checked);
+        const depTime = form?.querySelector('[name="departure_time"]')?.value || null;
+        const vehicleProfile = document.getElementById("fleetProfileSelect")?.value || "commuter";
+
+        const res = await fetch("/api/routes/fleet-analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            start_zone: startZone,
+            end_zone: endZone,
+            vehicle_profile: vehicleProfile,
+            departure_time: depTime || undefined,
+            women_mode: womenMode,
+          }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const route = data.route;
+
+        document.getElementById("fleetCardProfile").textContent = route.profile_label;
+        document.getElementById("fleetCardAdvisory").textContent = `Advisory: ${route.speed_advisory_kmh} km/h (cap ${route.max_profile_speed_kmh} km/h)`;
+        document.getElementById("fleetCardP50").textContent = `${data.eta_p50_min} min`;
+        document.getElementById("fleetCardP90").textContent = `${data.eta_p90_min} min`;
+        document.getElementById("fleetCardSpread").textContent = `Band: +${data.uncertainty_band.spread_min} min (P50–P90)`;
+        document.getElementById("fleetCardRisk").textContent = `${route.risk.zone_code} (${route.risk.score})`;
+        const wSrc = data.uncertainty_band?.variance_drivers?.weather_source || "unobserved";
+        document.getElementById("fleetCardWeather").textContent = `Time: ${data.time_context.period} · Weather: ${wSrc}`;
+
+        const tbody = document.querySelector("#fleetComparisonTable tbody");
+        tbody.innerHTML = (data.profile_comparison || [])
+          .map((row) => `
+            <tr class="${row.vehicle_profile === vehicleProfile ? "fleet-row-active" : ""}">
+              <td><strong>${escapeHtml(row.profile_label)}</strong></td>
+              <td>${row.distance_km} km</td>
+              <td><strong>${row.eta_p50_min} min</strong></td>
+              <td><strong>${row.eta_p90_min} min</strong></td>
+              <td>+${row.spread_min} min</td>
+              <td>${row.speed_advisory_kmh} km/h</td>
+              <td><span class="arch-metric-chip">${escapeHtml(row.zone_code)} (${row.risk_score})</span></td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      document.getElementById("fleetProfileSelect")?.addEventListener("change", () => {
+        runFleetAnalysis().catch((e) => console.error(e));
+      });
+      document.getElementById("btnRunFleetAnalysis")?.addEventListener("click", () => {
+        runFleetAnalysis().catch((e) => console.error(e));
+      });
+      document.querySelector("[data-route-form]")?.addEventListener("submit", () => {
+        setTimeout(() => runFleetAnalysis().catch((e) => console.error(e)), 250);
+      });
+      document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => runFleetAnalysis().catch((e) => console.error(e)), 450);
+      });
+    </script>
   </body>
 </html>
