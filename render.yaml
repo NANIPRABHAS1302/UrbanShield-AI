@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: urbanshield-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: URBANSHIELD_CORS_ORIGINS
+        value: https://urbanshield-ai.onrender.com,http://127.0.0.1:8000,http://localhost:8000
+      - key: URBANSHIELD_LOG_LEVEL
+        value: INFO
+      - key: OPEN_METEO_URL
+        value: https://api.open-meteo.com/v1/forecast
+      - key: WEATHER_CACHE_TTL_SEC
+        value: "1800"
+      # Optional live provider credentials — set in Render Dashboard (never commit secrets)
+      - key: MAPPLS_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: OVERPASS_URL
+        sync: false

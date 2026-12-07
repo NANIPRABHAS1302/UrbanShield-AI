@@ -1,0 +1,9 @@
+{
+  "name": "Demo Commuter",
+  "email": "commuter.demo@urbanshield.example",
+  "phone": "+91-90000-00000",
+  "gender": "prefer_not_to_say",
+  "home_location": "Jayanagar, Bengaluru",
+  "work_location": "Tech Park, Bengaluru",
+  "blood_group": "O+"
+}

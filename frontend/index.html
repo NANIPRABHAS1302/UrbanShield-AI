@@ -1,10 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>UrbanShield AI — Predictive Safety Intelligence</title>
-    <meta name="description" content="UrbanShield AI coordinates computer vision anomalies, graph networks, and multi-agent reinforcement learning simulation for secure urban mobility." />
+    <meta name="description" content="UrbanShield AI coordinates safety scoring, graph route optimization, and urban incident intelligence for secure mobility." />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -13,12 +26,13 @@
         <span class="brand-mark">US</span>
         <span>UrbanShield AI</span>
       </a>
-      
-      <nav class="nav">
+
+      <nav class="nav" aria-label="Main navigation">
         <a class="active" href="index.html">Overview</a>
         <a href="pages/dashboard.html">Dashboard</a>
         <a href="pages/route_analysis.html">Routes</a>
         <a href="pages/women_mode.html">Women Mode</a>
+        <a href="pages/incidents.html">Incidents</a>
         <a href="pages/sos.html">SOS</a>
         <a href="pages/guardian_dashboard.html">Guardian</a>
         <a href="pages/guardians.html">Contacts</a>
@@ -26,15 +40,16 @@
         <a href="pages/live_tracking.html">Live Track</a>
         <a href="pages/mobility_services.html">Mobility</a>
         <a href="pages/emergency_hub.html">Emergency</a>
+        <a href="pages/safety_trends.html">Trends</a>
       </nav>
 
       <div class="header-actions">
         <div class="sys-info">
-          <div class="sys-info-item" id="sysLocation">
+          <div class="sys-info-item" id="sysLocation" title="Location is only requested when you click Use my location">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Detecting...</span>
+            <span>Manual / Select zone</span>
           </div>
-          <div class="sys-info-item" id="sysTime">
+          <div class="sys-info-item" id="sysTime" title="Device local time and timezone">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span>00:00:00</span>
           </div>
@@ -54,7 +69,6 @@
         <div class="status-pill"><span class="status-dot"></span>System Active</div>
       </section>
 
-      <!-- Stats row -->
       <section class="grid three" id="dashboardStats" style="margin-bottom: 24px;">
         <div class="metric-card">
           <div class="metric-label">Loading...</div>
@@ -71,13 +85,18 @@
       </section>
 
       <section class="grid two">
-        <!-- Route Intelligence Widget -->
         <div class="surface">
           <div class="split-actions">
             <h2>Route Safety Analysis</h2>
-            <a class="button-link secondary" href="pages/route_analysis.html">Open Full Page</a>
+            <a class="button-link secondary" href="pages/route_analysis.html">Open Map View</a>
           </div>
           <form data-route-form data-result-target="routeResult" data-auto-run>
+            <div class="location-toolbar" style="margin-bottom: 16px;">
+              <div class="location-status-text" id="overviewLocStatus">
+                <span>Pick a start zone manually or use device GPS for analysis only.</span>
+              </div>
+              <button type="button" class="secondary compact" data-use-location data-location-target="start_zone" data-location-status="#overviewLocStatus">Use my location</button>
+            </div>
             <div class="form-grid">
               <label>Start Zone
                 <select name="start_zone" data-zone-select data-default="central_station"></select>
@@ -101,20 +120,18 @@
               </label>
             </div>
             <div class="actions">
-              <button type="submit">Analyze Risk & Route</button>
+              <button type="submit">Analyze Risk &amp; Route</button>
             </div>
           </form>
           <div class="result" id="routeResult"></div>
         </div>
 
         <div class="grid">
-          <!-- Active Heatmap list -->
           <section class="surface">
             <h2>City Zones Risk Heatmap</h2>
             <div class="list" id="heatmapList"></div>
           </section>
-          
-          <!-- AI Pipeline status -->
+
           <section class="surface">
             <h2>AI Model Pipeline Lifecycle</h2>
             <div class="pipeline" id="pipelineList"></div>
@@ -128,16 +145,5 @@
     </footer>
 
     <script src="script.js"></script>
-    <script>
-      // Autofill current time into the datetime input
-      document.addEventListener("DOMContentLoaded", () => {
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        const input = document.getElementById("overviewDepTime");
-        if (input) {
-          input.value = now.toISOString().slice(0, 16);
-        }
-      });
-    </script>
   </body>
 </html>

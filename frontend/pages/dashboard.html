@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>UrbanShield AI — Safety Operations Dashboard</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="../style.css" />
-    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   </head>
   <body>
@@ -14,12 +26,13 @@
         <span class="brand-mark">US</span>
         <span>UrbanShield AI</span>
       </a>
-      
-      <nav class="nav">
+
+      <nav class="nav" aria-label="Main navigation">
         <a href="../index.html">Overview</a>
         <a class="active" href="dashboard.html">Dashboard</a>
         <a href="route_analysis.html">Routes</a>
         <a href="women_mode.html">Women Mode</a>
+        <a href="incidents.html">Incidents</a>
         <a href="sos.html">SOS</a>
         <a href="guardian_dashboard.html">Guardian</a>
         <a href="guardians.html">Contacts</a>
@@ -27,16 +40,17 @@
         <a href="live_tracking.html">Live Track</a>
         <a href="mobility_services.html">Mobility</a>
         <a href="emergency_hub.html">Emergency</a>
+        <a href="safety_trends.html">Trends</a>
       </nav>
 
       <div class="header-actions">
         <div class="sys-info">
           <div class="sys-info-item" id="sysLocation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Detecting...</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Manual / Select zone</span>
           </div>
           <div class="sys-info-item" id="sysTime">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span>00:00:00</span>
           </div>
         </div>
@@ -50,17 +64,15 @@
       <section class="page-head">
         <div>
           <h1>Safety Operations Dashboard</h1>
-          <p>Real-time predictive safety overlays, telemetry feeds, and command controls.</p>
+          <p>Predictive safety overlays, active danger windows, and command telemetry.</p>
         </div>
-        <button class="secondary" type="button" onclick="location.reload()">Force Sync</button>
+        <button class="secondary" type="button" onclick="location.reload()">Refresh Data</button>
       </section>
 
-      <!-- Command Center Widgets -->
       <section class="widget-grid" id="commandCenterWidgets" style="margin-bottom: 24px;">
         <div class="widget-card"><div class="widget-icon">⏳</div><div class="widget-label">Loading...</div><div class="widget-value">—</div></div>
       </section>
 
-      <!-- Stats row -->
       <section class="grid three" id="dashboardStats" style="margin-bottom: 24px;">
         <div class="metric-card">
           <div class="metric-label">Loading...</div>
@@ -76,42 +88,53 @@
         </div>
       </section>
 
-      <!-- Map & Sidebar layout -->
       <section class="grid two">
-        <!-- Interactive Map Container -->
         <div class="surface">
-          <h2>Predictive Safety Overlay</h2>
-          <div id="safetyMap" class="map-container"></div>
-          
-          <div class="map-legend">
-            <div class="legend-item">
-              <span class="legend-color" style="background:#10b981;"></span>
-              <span>Safe Zone (Low Risk)</span>
+          <div class="split-actions">
+            <div>
+              <h2 id="envIndexTitle">Environmental Safety Risk Index — H3 Res 8</h2>
+              <p id="envPlaceSubtitle" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Physical &amp; civic infrastructure risk index (not crime prediction).</p>
             </div>
-            <div class="legend-item">
-              <span class="legend-color" style="background:#f59e0b;"></span>
-              <span>Congested Connector</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-color" style="background:#ef4444;"></span>
-              <span>Danger Zone (Active Alert)</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-color" style="background:#3b82f6;"></span>
-              <span>Emergency Coverage / Help Points</span>
-            </div>
+            <label style="flex-direction:row;align-items:center;gap:8px;white-space:nowrap;">
+              <span>Hour:</span>
+              <select id="envHourSelect" style="width:auto;min-height:34px;padding:4px 10px;"></select>
+            </label>
+          </div>
+
+          <div id="onboardNotice" class="onboard-callout" style="display:none;"></div>
+
+          <div class="layer-toggles" id="infraLayerToggles" role="group" aria-label="Infrastructure layer toggles">
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="h3_grid" checked /> H3 6-Zone Grid</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="police" checked /> Police</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="hospitals" checked /> Hospitals</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="fire_stations" /> Fire</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="transit_stops" /> Transit</label>
+            <label class="layer-toggle-chip"><input type="checkbox" data-infra-layer="airports_ports" checked /> Airports / Ports / Hubs</label>
+          </div>
+
+          <div id="safetyMap" class="map-container" aria-label="All-India Environmental Safety Risk Index H3 map"></div>
+
+          <div class="map-legend" role="region" aria-label="Six-Zone Environmental Safety Risk Index legend">
+            <div class="legend-item"><span class="legend-swatch zone-safe" aria-hidden="true"></span><span>Safe (0.00–0.17)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-low" aria-hidden="true"></span><span>Low (0.17–0.34)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-moderate" aria-hidden="true"></span><span>Moderate (0.34–0.51)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-elevated" aria-hidden="true"></span><span>Elevated (0.51–0.68)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-high" aria-hidden="true"></span><span>High (0.68–0.85)</span></div>
+            <div class="legend-item"><span class="legend-swatch zone-critical" aria-hidden="true"></span><span>Critical (0.85–1.00)</span></div>
+          </div>
+
+          <div class="attribution-bar" id="envAttributions">
+            <span>Map &amp; infrastructure data &copy; OpenStreetMap contributors (ODbL) &bull; WorldPop (CC BY 4.0)</span>
+            <span>Weather data by Open-Meteo.com</span>
           </div>
         </div>
 
-        <!-- Sidebar telemetry -->
         <div class="grid">
-          <!-- Active Danger Zones List -->
           <section class="surface">
             <h2>Active Danger Windows</h2>
             <div class="list" id="dangerList"></div>
           </section>
 
-          <!-- Zone Heatmap -->
           <section class="surface">
             <h2>Live Risk Heatmap</h2>
             <div class="list" id="heatmapList"></div>
@@ -121,10 +144,9 @@
     </main>
 
     <footer class="footer">
-      <p>&copy; 2026 UrbanShield AI. Predictive Safety Intelligence for Smart Urban Mobility.</p>
+      <p>&copy; 2026 UrbanShield AI. Map tiles &copy; OpenStreetMap contributors &amp; CARTO.</p>
     </footer>
 
-    <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="../script.js"></script>
   </body>

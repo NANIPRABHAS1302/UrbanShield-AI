@@ -138,6 +138,16 @@ class SafetyEngine:
             "preference": candidate["preference"],
             "zone_ids": route,
             "zone_names": [zones[zone_id]["name"] for zone_id in route],
+            "coordinates": [
+                {
+                    "zone_id": zone_id,
+                    "name": zones[zone_id]["name"],
+                    "lat": zones[zone_id]["lat"],
+                    "lng": zones[zone_id]["lng"],
+                }
+                for zone_id in route
+                if zone_id in zones
+            ],
             "distance_km": gnn_result["distance_km"],
             "travel_time_min": gnn_result["travel_time_min"],
             "risk": classification,

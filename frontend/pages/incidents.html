@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>UrbanShield AI — Citizen Incidents Hub</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="../style.css" />
   </head>
   <body>
@@ -12,26 +25,31 @@
         <span class="brand-mark">US</span>
         <span>UrbanShield AI</span>
       </a>
-      
-      <nav class="nav">
+
+      <nav class="nav" aria-label="Main navigation">
         <a href="../index.html">Overview</a>
         <a href="dashboard.html">Dashboard</a>
-        <a href="route_analysis.html">Route Analysis</a>
+        <a href="route_analysis.html">Routes</a>
         <a href="women_mode.html">Women Mode</a>
-        <a href="sos.html">SOS</a>
-        <a href="guardian.html">Guardian</a>
         <a class="active" href="incidents.html">Incidents</a>
-        <a href="safety_trends.html">Safety Trends</a>
+        <a href="sos.html">SOS</a>
+        <a href="guardian_dashboard.html">Guardian</a>
+        <a href="guardians.html">Contacts</a>
+        <a href="profile.html">Profile</a>
+        <a href="live_tracking.html">Live Track</a>
+        <a href="mobility_services.html">Mobility</a>
+        <a href="emergency_hub.html">Emergency</a>
+        <a href="safety_trends.html">Trends</a>
       </nav>
 
       <div class="header-actions">
         <div class="sys-info">
           <div class="sys-info-item" id="sysLocation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Detecting...</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Manual / Select zone</span>
           </div>
           <div class="sys-info-item" id="sysTime">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span>00:00:00</span>
           </div>
         </div>
@@ -45,12 +63,11 @@
       <section class="page-head">
         <div>
           <h1>Citizen Incident Reporting</h1>
-          <p>Report safety issues, active hazards, or suspicious activities to update the community risk maps.</p>
+          <p>Report safety issues, active hazards, or suspicious activities to update the live incident feed and route risk scores.</p>
         </div>
       </section>
 
       <section class="grid two">
-        <!-- Report Form -->
         <section class="surface">
           <h2>Log Safety Incident</h2>
           <form id="incidentForm">
@@ -58,7 +75,7 @@
               <label>Select Affected Zone
                 <select name="zone_id" data-zone-select data-default="market_street"></select>
               </label>
-              
+
               <label>Incident Severity
                 <select name="severity">
                   <option value="low">Low (Minor Hazard / Delay)</option>
@@ -79,7 +96,7 @@
               </label>
 
               <label class="full">Detailed Description
-                <textarea name="description" placeholder="Provide details like vehicle descriptions, exact location, or infrastructure status.">Suspicious activity reported near the transit exit. Proceed with caution.</textarea>
+                <textarea name="description" maxlength="1000" placeholder="Provide details like vehicle descriptions, exact location, or infrastructure status."></textarea>
               </label>
             </div>
             <div class="actions">
@@ -89,10 +106,9 @@
           <div id="incidentResult" class="result"></div>
         </section>
 
-        <!-- Incidents List -->
         <section class="surface">
           <h2>Active Citizen Reports</h2>
-          <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">Submitted in the last 24 hours. Validated by safety models.</p>
+          <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">Live feed synced with the Command Center and route incident scoring.</p>
           <div class="list" id="incidentList">
             <p class="empty">Loading recent reports...</p>
           </div>
