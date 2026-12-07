@@ -29,7 +29,7 @@ FRONTEND_DIR = REPO_ROOT / "frontend"
 def isolated_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """Provide a FastAPI TestClient backed by an isolated copy of data/."""
     data_copy = tmp_path / "data"
-    shutil.copytree(DATA_DIR, data_copy)
+    shutil.copytree(DATA_DIR, data_copy, ignore=shutil.ignore_patterns("raw", "cache"))
 
     store = JsonDataStore(data_dir=data_copy)
     store.seed()

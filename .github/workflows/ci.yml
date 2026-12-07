@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: "pip"
@@ -27,14 +27,14 @@ jobs:
         run: pip install --no-cache-dir -r requirements-dev.txt
 
       - name: Run pytest verification suite
-        run: pytest -v
+        run: python -m pytest -v
 
   docker:
     name: Docker Image Build Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Build slim production Docker image
         run: docker build -t urbanshield-ai:ci .

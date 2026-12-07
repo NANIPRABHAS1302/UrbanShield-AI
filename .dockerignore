@@ -15,6 +15,7 @@ data/cache/
 
 # Development, tests, offline ETL scripts & docs
 tests/
+pytest.ini
 tools/
 docs/
 requirements-etl.txt

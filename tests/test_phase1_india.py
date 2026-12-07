@@ -21,7 +21,13 @@ PLACES_DIR = DATA_DIR / "processed" / "places"
 
 
 @pytest.fixture()
-def client() -> TestClient:
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    monkeypatch.setattr(app_module.india_service.weather_service, "base_url", "")
+    monkeypatch.setattr(
+        app_module.india_service.weather_service,
+        "cache_path",
+        tmp_path / "weather_cache.json",
+    )
     return TestClient(app_module.app)
 
 
